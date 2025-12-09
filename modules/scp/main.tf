@@ -37,6 +37,54 @@ locals {
         },
       ]
     }
+
+    protect-security-services = {
+      description = "Deny disabling GuardDuty, AWS Config and Security Hub."
+      statements = [
+        {
+          Sid    = "DenyGuardDutyDisable"
+          Effect = "Deny"
+          Action = [
+            "guardduty:DeleteDetector",
+            "guardduty:DeleteMembers",
+            "guardduty:DisassociateFromAdministratorAccount",
+            "guardduty:DisassociateFromMasterAccount",
+            "guardduty:DisassociateMembers",
+            "guardduty:StopMonitoringMembers",
+            "guardduty:UpdateDetector",
+          ]
+          Resource  = "*"
+          Condition = local.break_glass
+        },
+        {
+          Sid    = "DenyConfigDisable"
+          Effect = "Deny"
+          Action = [
+            "config:DeleteConfigurationRecorder",
+            "config:DeleteDeliveryChannel",
+            "config:DeleteRetentionConfiguration",
+            "config:PutConfigurationRecorder",
+            "config:StopConfigurationRecorder",
+          ]
+          Resource  = "*"
+          Condition = local.break_glass
+        },
+        {
+          Sid    = "DenySecurityHubDisable"
+          Effect = "Deny"
+          Action = [
+            "securityhub:BatchDisableStandards",
+            "securityhub:DeleteMembers",
+            "securityhub:DisableSecurityHub",
+            "securityhub:DisassociateFromAdministratorAccount",
+            "securityhub:DisassociateFromMasterAccount",
+            "securityhub:DisassociateMembers",
+          ]
+          Resource  = "*"
+          Condition = local.break_glass
+        },
+      ]
+    }
   }
 }
 
