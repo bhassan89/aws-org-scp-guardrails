@@ -85,6 +85,30 @@ locals {
         },
       ]
     }
+
+    require-imdsv2 = {
+      description = "Require IMDSv2 on new instances and block downgrading it."
+      statements = [
+        {
+          Sid      = "RequireImdsV2OnRunInstances"
+          Effect   = "Deny"
+          Action   = ["ec2:RunInstances"]
+          Resource = "arn:aws:ec2:*:*:instance/*"
+          Condition = merge(local.break_glass, {
+            StringNotEquals = {
+              "ec2:MetadataHttpTokens" = "required"
+            }
+          })
+        },
+        {
+          Sid       = "DenyImdsDowngrade"
+          Effect    = "Deny"
+          Action    = ["ec2:ModifyInstanceMetadataOptions"]
+          Resource  = "*"
+          Condition = local.break_glass
+        },
+      ]
+    }
   }
 }
 
