@@ -109,6 +109,23 @@ locals {
         },
       ]
     }
+
+    s3-require-kms = {
+      description = "Deny S3 PutObject unless SSE-KMS is requested."
+      statements = [
+        {
+          Sid      = "DenyNonKmsPutObject"
+          Effect   = "Deny"
+          Action   = ["s3:PutObject"]
+          Resource = "*"
+          Condition = merge(local.break_glass, {
+            StringNotEquals = {
+              "s3:x-amz-server-side-encryption" = ["aws:kms", "aws:kms:dsse"]
+            }
+          })
+        },
+      ]
+    }
   }
 }
 
