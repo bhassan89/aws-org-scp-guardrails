@@ -111,20 +111,33 @@ locals {
     }
 
     s3-require-kms = {
-      description = "Deny S3 PutObject unless SSE-KMS is requested."
-      statements = [
+      description = "Deny S3 PutObject that asks for anything other than SSE-KMS."
+      statements = concat([
         {
+          # IfExists: uploads without the header fall through to the bucket default encryption.
           Sid      = "DenyNonKmsPutObject"
           Effect   = "Deny"
           Action   = ["s3:PutObject"]
           Resource = "*"
           Condition = merge(local.break_glass, {
-            StringNotEquals = {
+            StringNotEqualsIfExists = {
               "s3:x-amz-server-side-encryption" = ["aws:kms", "aws:kms:dsse"]
             }
           })
         },
-      ]
+        ], var.s3_require_sse_header ? [
+        {
+          Sid      = "DenyPutObjectWithoutSseHeader"
+          Effect   = "Deny"
+          Action   = ["s3:PutObject"]
+          Resource = "*"
+          Condition = merge(local.break_glass, {
+            Null = {
+              "s3:x-amz-server-side-encryption" = "true"
+            }
+          })
+        },
+      ] : [])
     }
   }
 }

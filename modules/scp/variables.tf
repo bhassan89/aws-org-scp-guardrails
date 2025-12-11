@@ -20,3 +20,9 @@ variable "tags" {
   type        = map(string)
   default     = {}
 }
+
+variable "s3_require_sse_header" {
+  description = "Also deny PutObject requests that omit the SSE header. Breaks clients that rely on bucket default encryption."
+  type        = bool
+  default     = false
+}
