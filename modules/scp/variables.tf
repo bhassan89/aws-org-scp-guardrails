@@ -26,3 +26,24 @@ variable "s3_require_sse_header" {
   type        = bool
   default     = false
 }
+
+variable "denied_regions" {
+  description = "Regions where everything outside global_service_actions is denied."
+  type        = list(string)
+  default     = []
+}
+
+variable "global_service_actions" {
+  description = "Actions exempt from the region deny. Global services sign requests in us-east-1, so they need this if us-east-1 is denied."
+  type        = list(string)
+  default = [
+    "cloudfront:*",
+    "iam:*",
+    "organizations:*",
+    "route53:*",
+    "route53domains:*",
+    "sts:*",
+    "support:*",
+    "waf:*",
+  ]
+}

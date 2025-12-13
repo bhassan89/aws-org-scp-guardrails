@@ -156,6 +156,23 @@ locals {
         },
       ]
     }
+
+    region-deny = {
+      description = "Deny API calls in regions on the deny list, except global services."
+      statements = [
+        {
+          Sid       = "DenyListedRegions"
+          Effect    = "Deny"
+          NotAction = var.global_service_actions
+          Resource  = "*"
+          Condition = merge(local.break_glass, {
+            StringEquals = {
+              "aws:RequestedRegion" = var.denied_regions
+            }
+          })
+        },
+      ]
+    }
   }
 }
 
