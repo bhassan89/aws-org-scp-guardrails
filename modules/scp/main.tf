@@ -139,6 +139,23 @@ locals {
         },
       ] : [])
     }
+
+    protect-kms-keys = {
+      description = "Deny KMS key deletion outside the break-glass role."
+      statements = [
+        {
+          Sid    = "DenyKmsKeyDeletion"
+          Effect = "Deny"
+          Action = [
+            "kms:DeleteCustomKeyStore",
+            "kms:DeleteImportedKeyMaterial",
+            "kms:ScheduleKeyDeletion",
+          ]
+          Resource  = "*"
+          Condition = local.break_glass
+        },
+      ]
+    }
   }
 }
 
