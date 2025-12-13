@@ -176,8 +176,24 @@ locals {
   }
 }
 
+locals {
+  enabled = {
+    for k, v in local.documents : k => v
+    if !contains(var.disabled_policies, k) && (k != "region-deny" || length(var.denied_regions) > 0)
+  }
+
+  attachments = merge([
+    for policy, targets in var.attachments : {
+      for i, target in targets : "${policy}/${i}" => {
+        policy = policy
+        target = target
+      }
+    }
+  ]...)
+}
+
 resource "aws_organizations_policy" "this" {
-  for_each = local.documents
+  for_each = local.enabled
 
   name        = "${var.name_prefix}-${each.key}"
   description = each.value.description
@@ -187,5 +203,12 @@ resource "aws_organizations_policy" "this" {
     Statement = each.value.statements
   })
 
-  tags = var.tags
+  tags = merge(var.tags, { Strategy = "deny-list" })
+}
+
+resource "aws_organizations_policy_attachment" "this" {
+  for_each = local.attachments
+
+  policy_id = aws_organizations_policy.this[each.value.policy].id
+  target_id = each.value.target
 }

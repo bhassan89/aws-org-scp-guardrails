@@ -12,11 +12,15 @@ module "scps" {
   source = "../../modules/scp"
 
   break_glass_principal_arns = var.break_glass_principal_arns
-}
+  denied_regions             = var.denied_regions
 
-resource "aws_organizations_policy_attachment" "root" {
-  for_each = module.scps.policy_ids
-
-  policy_id = each.value
-  target_id = var.root_id
+  attachments = {
+    deny-leave-org            = [var.root_id]
+    protect-cloudtrail        = [var.root_id]
+    protect-security-services = [var.root_id]
+    protect-kms-keys          = [var.root_id]
+    require-imdsv2            = [module.ous.ou_ids["Workloads"], module.ous.ou_ids["Sandbox"]]
+    s3-require-kms            = [module.ous.ou_ids["Workloads"]]
+    region-deny               = [module.ous.ou_ids["Workloads"], module.ous.ou_ids["Sandbox"]]
+  }
 }

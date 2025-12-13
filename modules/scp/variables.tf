@@ -47,3 +47,15 @@ variable "global_service_actions" {
     "waf:*",
   ]
 }
+
+variable "disabled_policies" {
+  description = "Policy keys to skip, e.g. [\"s3-require-kms\"]."
+  type        = set(string)
+  default     = []
+}
+
+variable "attachments" {
+  description = "Target IDs (root, OU or account) per policy key."
+  type        = map(list(string))
+  default     = {}
+}
