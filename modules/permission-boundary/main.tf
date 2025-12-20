@@ -58,6 +58,17 @@ locals {
       ]
       Resource = "*"
     },
+    {
+      Sid    = "DenyBoundaryPolicyEdits"
+      Effect = "Deny"
+      Action = [
+        "iam:CreatePolicyVersion",
+        "iam:DeletePolicy",
+        "iam:DeletePolicyVersion",
+        "iam:SetDefaultPolicyVersion",
+      ]
+      Resource = local.boundary_arn
+    },
   ]
 }
 
