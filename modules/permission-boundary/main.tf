@@ -69,6 +69,14 @@ locals {
       ]
       Resource = local.boundary_arn
     },
+    {
+      # Belt and braces: the Allow above is path-scoped, but these roles must stay untouched
+      # even if someone later widens it.
+      Sid      = "DenyProtectedRoles"
+      Effect   = "Deny"
+      Action   = ["iam:*"]
+      Resource = [for r in var.protected_role_names : "arn:aws:iam::*:role/${r}"]
+    },
   ]
 }
 

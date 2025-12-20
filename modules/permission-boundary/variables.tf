@@ -25,3 +25,9 @@ variable "tags" {
   type    = map(string)
   default = {}
 }
+
+variable "protected_role_names" {
+  description = "Roles delegated admins can never modify (break-glass, org access)."
+  type        = list(string)
+  default     = ["OrgBreakGlass", "OrganizationAccountAccessRole"]
+}
