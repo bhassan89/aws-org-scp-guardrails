@@ -24,3 +24,8 @@ module "scps" {
     region-deny               = [module.ous.ou_ids["Workloads"], module.ous.ou_ids["Sandbox"]]
   }
 }
+
+# Normally applied in each member account through a pipeline role. Shown here for the plan.
+module "delegated_admin_boundary" {
+  source = "../../modules/permission-boundary"
+}

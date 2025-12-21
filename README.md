@@ -7,6 +7,8 @@ Terraform modules for a baseline set of AWS Organizations service control polici
 ```
 modules/ou-structure   OUs under the org root (Security, Infrastructure, Workloads/{Prod,NonProd}, Sandbox, Suspended)
 modules/scp            the SCPs
+modules/permission-boundary
+                       IAM permission boundary for delegated admins in member accounts
 examples/org           wires the two together
 ```
 
@@ -40,3 +42,9 @@ Apply from the management account (or a delegated policy admin account).
 
 Every statement excludes the break-glass principals via `ArnNotLike` on `aws:PrincipalArn`.
 Skip a policy with `disabled_policies`. Attach with `attachments = { <key> = [target ids] }`.
+
+## Permission boundary
+
+`modules/permission-boundary` creates a managed policy meant to be set as the boundary on delegated admin roles.
+Holders can use any non-IAM service, read IAM, and create roles or users only if the new principal carries the same boundary.
+They cannot remove boundaries, edit the boundary policy, or touch the break-glass and `OrganizationAccountAccessRole` roles.
