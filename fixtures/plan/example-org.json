@@ -1,0 +1,1898 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.9.8",
+  "variables": {
+    "break_glass_principal_arns": {
+      "value": [
+        "arn:aws:iam::*:role/OrgBreakGlass"
+      ]
+    },
+    "denied_regions": {
+      "value": [
+        "af-south-1",
+        "ap-east-1",
+        "me-central-1",
+        "sa-east-1"
+      ]
+    },
+    "root_id": {
+      "value": "r-a1b2"
+    }
+  },
+  "planned_values": {
+    "outputs": {
+      "boundary_arn": {
+        "sensitive": false
+      },
+      "ou_ids": {
+        "sensitive": false
+      },
+      "scp_sizes": {
+        "sensitive": false,
+        "type": [
+          "object",
+          {
+            "deny-leave-org": "number",
+            "protect-cloudtrail": "number",
+            "protect-kms-keys": "number",
+            "protect-security-services": "number",
+            "region-deny": "number",
+            "require-imdsv2": "number",
+            "s3-require-kms": "number"
+          }
+        ],
+        "value": {
+          "deny-leave-org": 232,
+          "protect-cloudtrail": 303,
+          "protect-kms-keys": 280,
+          "protect-security-services": 1152,
+          "region-deny": 390,
+          "require-imdsv2": 496,
+          "s3-require-kms": 300
+        }
+      }
+    },
+    "root_module": {
+      "child_modules": [
+        {
+          "resources": [
+            {
+              "address": "module.delegated_admin_boundary.aws_iam_policy.this",
+              "mode": "managed",
+              "type": "aws_iam_policy",
+              "name": "this",
+              "provider_name": "registry.terraform.io/hashicorp/aws",
+              "schema_version": 0,
+              "values": {
+                "delay_after_policy_creation_in_ms": null,
+                "description": "Permission boundary for delegated IAM admins.",
+                "name": "DelegatedAdminBoundary",
+                "path": "/delegated/",
+                "policy": "{\"Statement\":[{\"Effect\":\"Allow\",\"NotAction\":[\"iam:*\",\"organizations:*\",\"account:*\"],\"Resource\":\"*\",\"Sid\":\"AllowNonIamServices\"},{\"Action\":[\"iam:Get*\",\"iam:List*\",\"iam:SimulatePrincipalPolicy\"],\"Effect\":\"Allow\",\"Resource\":\"*\",\"Sid\":\"AllowIamRead\"},{\"Action\":[\"iam:CreateRole\",\"iam:CreateUser\",\"iam:PutRolePermissionsBoundary\",\"iam:PutUserPermissionsBoundary\"],\"Condition\":{\"StringLike\":{\"iam:PermissionsBoundary\":\"arn:aws:iam::*:policy/delegated/DelegatedAdminBoundary\"}},\"Effect\":\"Allow\",\"Resource\":\"*\",\"Sid\":\"AllowCreateWithBoundary\"},{\"Action\":[\"iam:AttachRolePolicy\",\"iam:DeleteRole\",\"iam:DeleteRolePolicy\",\"iam:DetachRolePolicy\",\"iam:PassRole\",\"iam:PutRolePolicy\",\"iam:TagRole\",\"iam:UntagRole\",\"iam:UpdateAssumeRolePolicy\",\"iam:UpdateRole\"],\"Effect\":\"Allow\",\"Resource\":\"arn:aws:iam::*:role/delegated/*\",\"Sid\":\"AllowManageDelegatedRoles\"},{\"Action\":[\"iam:DeleteRolePermissionsBoundary\",\"iam:DeleteUserPermissionsBoundary\"],\"Effect\":\"Deny\",\"Resource\":\"*\",\"Sid\":\"DenyBoundaryRemoval\"},{\"Action\":[\"iam:CreatePolicyVersion\",\"iam:DeletePolicy\",\"iam:DeletePolicyVersion\",\"iam:SetDefaultPolicyVersion\"],\"Effect\":\"Deny\",\"Resource\":\"arn:aws:iam::*:policy/delegated/DelegatedAdminBoundary\",\"Sid\":\"DenyBoundaryPolicyEdits\"},{\"Action\":[\"iam:*\"],\"Effect\":\"Deny\",\"Resource\":[\"arn:aws:iam::*:role/OrgBreakGlass\",\"arn:aws:iam::*:role/OrganizationAccountAccessRole\"],\"Sid\":\"DenyProtectedRoles\"}],\"Version\":\"2012-10-17\"}",
+                "tags": {
+                  "Purpose": "permission-boundary"
+                },
+                "tags_all": {
+                  "Purpose": "permission-boundary"
+                }
+              },
+              "sensitive_values": {
+                "tags": {},
+                "tags_all": {}
+              }
+            }
+          ],
+          "address": "module.delegated_admin_boundary"
+        },
+        {
+          "resources": [
+            {
+              "address": "module.ous.aws_organizations_organizational_unit.child[\"NonProd\"]",
+              "mode": "managed",
+              "type": "aws_organizations_organizational_unit",
+              "name": "child",
+              "index": "NonProd",
+              "provider_name": "registry.terraform.io/hashicorp/aws",
+              "schema_version": 0,
+              "values": {
+                "name": "NonProd",
+                "tags": null
+              },
+              "sensitive_values": {
+                "accounts": [],
+                "tags_all": {}
+              }
+            },
+            {
+              "address": "module.ous.aws_organizations_organizational_unit.child[\"Prod\"]",
+              "mode": "managed",
+              "type": "aws_organizations_organizational_unit",
+              "name": "child",
+              "index": "Prod",
+              "provider_name": "registry.terraform.io/hashicorp/aws",
+              "schema_version": 0,
+              "values": {
+                "name": "Prod",
+                "tags": null
+              },
+              "sensitive_values": {
+                "accounts": [],
+                "tags_all": {}
+              }
+            },
+            {
+              "address": "module.ous.aws_organizations_organizational_unit.top[\"Infrastructure\"]",
+              "mode": "managed",
+              "type": "aws_organizations_organizational_unit",
+              "name": "top",
+              "index": "Infrastructure",
+              "provider_name": "registry.terraform.io/hashicorp/aws",
+              "schema_version": 0,
+              "values": {
+                "name": "Infrastructure",
+                "parent_id": "r-a1b2",
+                "tags": null
+              },
+              "sensitive_values": {
+                "accounts": [],
+                "tags_all": {}
+              }
+            },
+            {
+              "address": "module.ous.aws_organizations_organizational_unit.top[\"Sandbox\"]",
+              "mode": "managed",
+              "type": "aws_organizations_organizational_unit",
+              "name": "top",
+              "index": "Sandbox",
+              "provider_name": "registry.terraform.io/hashicorp/aws",
+              "schema_version": 0,
+              "values": {
+                "name": "Sandbox",
+                "parent_id": "r-a1b2",
+                "tags": null
+              },
+              "sensitive_values": {
+                "accounts": [],
+                "tags_all": {}
+              }
+            },
+            {
+              "address": "module.ous.aws_organizations_organizational_unit.top[\"Security\"]",
+              "mode": "managed",
+              "type": "aws_organizations_organizational_unit",
+              "name": "top",
+              "index": "Security",
+              "provider_name": "registry.terraform.io/hashicorp/aws",
+              "schema_version": 0,
+              "values": {
+                "name": "Security",
+                "parent_id": "r-a1b2",
+                "tags": null
+              },
+              "sensitive_values": {
+                "accounts": [],
+                "tags_all": {}
+              }
+            },
+            {
+              "address": "module.ous.aws_organizations_organizational_unit.top[\"Suspended\"]",
+              "mode": "managed",
+              "type": "aws_organizations_organizational_unit",
+              "name": "top",
+              "index": "Suspended",
+              "provider_name": "registry.terraform.io/hashicorp/aws",
+              "schema_version": 0,
+              "values": {
+                "name": "Suspended",
+                "parent_id": "r-a1b2",
+                "tags": null
+              },
+              "sensitive_values": {
+                "accounts": [],
+                "tags_all": {}
+              }
+            },
+            {
+              "address": "module.ous.aws_organizations_organizational_unit.top[\"Workloads\"]",
+              "mode": "managed",
+              "type": "aws_organizations_organizational_unit",
+              "name": "top",
+              "index": "Workloads",
+              "provider_name": "registry.terraform.io/hashicorp/aws",
+              "schema_version": 0,
+              "values": {
+                "name": "Workloads",
+                "parent_id": "r-a1b2",
+                "tags": null
+              },
+              "sensitive_values": {
+                "accounts": [],
+                "tags_all": {}
+              }
+            }
+          ],
+          "address": "module.ous"
+        },
+        {
+          "resources": [
+            {
+              "address": "module.scps.aws_organizations_policy.this[\"deny-leave-org\"]",
+              "mode": "managed",
+              "type": "aws_organizations_policy",
+              "name": "this",
+              "index": "deny-leave-org",
+              "provider_name": "registry.terraform.io/hashicorp/aws",
+              "schema_version": 0,
+              "values": {
+                "content": "{\"Statement\":[{\"Action\":[\"organizations:LeaveOrganization\"],\"Condition\":{\"ArnNotLike\":{\"aws:PrincipalArn\":[\"arn:aws:iam::*:role/OrgBreakGlass\"]}},\"Effect\":\"Deny\",\"Resource\":\"*\",\"Sid\":\"DenyLeaveOrganization\"}],\"Version\":\"2012-10-17\"}",
+                "description": "Deny member accounts leaving the organization.",
+                "name": "guardrail-deny-leave-org",
+                "skip_destroy": null,
+                "tags": {
+                  "Strategy": "deny-list"
+                },
+                "tags_all": {
+                  "Strategy": "deny-list"
+                },
+                "type": "SERVICE_CONTROL_POLICY"
+              },
+              "sensitive_values": {
+                "tags": {},
+                "tags_all": {}
+              }
+            },
+            {
+              "address": "module.scps.aws_organizations_policy.this[\"protect-cloudtrail\"]",
+              "mode": "managed",
+              "type": "aws_organizations_policy",
+              "name": "this",
+              "index": "protect-cloudtrail",
+              "provider_name": "registry.terraform.io/hashicorp/aws",
+              "schema_version": 0,
+              "values": {
+                "content": "{\"Statement\":[{\"Action\":[\"cloudtrail:DeleteTrail\",\"cloudtrail:PutEventSelectors\",\"cloudtrail:StopLogging\",\"cloudtrail:UpdateTrail\"],\"Condition\":{\"ArnNotLike\":{\"aws:PrincipalArn\":[\"arn:aws:iam::*:role/OrgBreakGlass\"]}},\"Effect\":\"Deny\",\"Resource\":\"*\",\"Sid\":\"DenyCloudTrailTamper\"}],\"Version\":\"2012-10-17\"}",
+                "description": "Deny stopping, deleting or reconfiguring CloudTrail.",
+                "name": "guardrail-protect-cloudtrail",
+                "skip_destroy": null,
+                "tags": {
+                  "Strategy": "deny-list"
+                },
+                "tags_all": {
+                  "Strategy": "deny-list"
+                },
+                "type": "SERVICE_CONTROL_POLICY"
+              },
+              "sensitive_values": {
+                "tags": {},
+                "tags_all": {}
+              }
+            },
+            {
+              "address": "module.scps.aws_organizations_policy.this[\"protect-kms-keys\"]",
+              "mode": "managed",
+              "type": "aws_organizations_policy",
+              "name": "this",
+              "index": "protect-kms-keys",
+              "provider_name": "registry.terraform.io/hashicorp/aws",
+              "schema_version": 0,
+              "values": {
+                "content": "{\"Statement\":[{\"Action\":[\"kms:DeleteCustomKeyStore\",\"kms:DeleteImportedKeyMaterial\",\"kms:ScheduleKeyDeletion\"],\"Condition\":{\"ArnNotLike\":{\"aws:PrincipalArn\":[\"arn:aws:iam::*:role/OrgBreakGlass\"]}},\"Effect\":\"Deny\",\"Resource\":\"*\",\"Sid\":\"DenyKmsKeyDeletion\"}],\"Version\":\"2012-10-17\"}",
+                "description": "Deny KMS key deletion outside the break-glass role.",
+                "name": "guardrail-protect-kms-keys",
+                "skip_destroy": null,
+                "tags": {
+                  "Strategy": "deny-list"
+                },
+                "tags_all": {
+                  "Strategy": "deny-list"
+                },
+                "type": "SERVICE_CONTROL_POLICY"
+              },
+              "sensitive_values": {
+                "tags": {},
+                "tags_all": {}
+              }
+            },
+            {
+              "address": "module.scps.aws_organizations_policy.this[\"protect-security-services\"]",
+              "mode": "managed",
+              "type": "aws_organizations_policy",
+              "name": "this",
+              "index": "protect-security-services",
+              "provider_name": "registry.terraform.io/hashicorp/aws",
+              "schema_version": 0,
+              "values": {
+                "content": "{\"Statement\":[{\"Action\":[\"guardduty:DeleteDetector\",\"guardduty:DeleteMembers\",\"guardduty:DisassociateFromAdministratorAccount\",\"guardduty:DisassociateFromMasterAccount\",\"guardduty:DisassociateMembers\",\"guardduty:StopMonitoringMembers\",\"guardduty:UpdateDetector\"],\"Condition\":{\"ArnNotLike\":{\"aws:PrincipalArn\":[\"arn:aws:iam::*:role/OrgBreakGlass\"]}},\"Effect\":\"Deny\",\"Resource\":\"*\",\"Sid\":\"DenyGuardDutyDisable\"},{\"Action\":[\"config:DeleteConfigurationRecorder\",\"config:DeleteDeliveryChannel\",\"config:DeleteRetentionConfiguration\",\"config:PutConfigurationRecorder\",\"config:StopConfigurationRecorder\"],\"Condition\":{\"ArnNotLike\":{\"aws:PrincipalArn\":[\"arn:aws:iam::*:role/OrgBreakGlass\"]}},\"Effect\":\"Deny\",\"Resource\":\"*\",\"Sid\":\"DenyConfigDisable\"},{\"Action\":[\"securityhub:BatchDisableStandards\",\"securityhub:DeleteMembers\",\"securityhub:DisableSecurityHub\",\"securityhub:DisassociateFromAdministratorAccount\",\"securityhub:DisassociateFromMasterAccount\",\"securityhub:DisassociateMembers\"],\"Condition\":{\"ArnNotLike\":{\"aws:PrincipalArn\":[\"arn:aws:iam::*:role/OrgBreakGlass\"]}},\"Effect\":\"Deny\",\"Resource\":\"*\",\"Sid\":\"DenySecurityHubDisable\"}],\"Version\":\"2012-10-17\"}",
+                "description": "Deny disabling GuardDuty, AWS Config and Security Hub.",
+                "name": "guardrail-protect-security-services",
+                "skip_destroy": null,
+                "tags": {
+                  "Strategy": "deny-list"
+                },
+                "tags_all": {
+                  "Strategy": "deny-list"
+                },
+                "type": "SERVICE_CONTROL_POLICY"
+              },
+              "sensitive_values": {
+                "tags": {},
+                "tags_all": {}
+              }
+            },
+            {
+              "address": "module.scps.aws_organizations_policy.this[\"region-deny\"]",
+              "mode": "managed",
+              "type": "aws_organizations_policy",
+              "name": "this",
+              "index": "region-deny",
+              "provider_name": "registry.terraform.io/hashicorp/aws",
+              "schema_version": 0,
+              "values": {
+                "content": "{\"Statement\":[{\"Condition\":{\"ArnNotLike\":{\"aws:PrincipalArn\":[\"arn:aws:iam::*:role/OrgBreakGlass\"]},\"StringEquals\":{\"aws:RequestedRegion\":[\"af-south-1\",\"ap-east-1\",\"me-central-1\",\"sa-east-1\"]}},\"Effect\":\"Deny\",\"NotAction\":[\"cloudfront:*\",\"iam:*\",\"organizations:*\",\"route53:*\",\"route53domains:*\",\"sts:*\",\"support:*\",\"waf:*\"],\"Resource\":\"*\",\"Sid\":\"DenyListedRegions\"}],\"Version\":\"2012-10-17\"}",
+                "description": "Deny API calls in regions on the deny list, except global services.",
+                "name": "guardrail-region-deny",
+                "skip_destroy": null,
+                "tags": {
+                  "Strategy": "deny-list"
+                },
+                "tags_all": {
+                  "Strategy": "deny-list"
+                },
+                "type": "SERVICE_CONTROL_POLICY"
+              },
+              "sensitive_values": {
+                "tags": {},
+                "tags_all": {}
+              }
+            },
+            {
+              "address": "module.scps.aws_organizations_policy.this[\"require-imdsv2\"]",
+              "mode": "managed",
+              "type": "aws_organizations_policy",
+              "name": "this",
+              "index": "require-imdsv2",
+              "provider_name": "registry.terraform.io/hashicorp/aws",
+              "schema_version": 0,
+              "values": {
+                "content": "{\"Statement\":[{\"Action\":[\"ec2:RunInstances\"],\"Condition\":{\"ArnNotLike\":{\"aws:PrincipalArn\":[\"arn:aws:iam::*:role/OrgBreakGlass\"]},\"StringNotEquals\":{\"ec2:MetadataHttpTokens\":\"required\"}},\"Effect\":\"Deny\",\"Resource\":\"arn:aws:ec2:*:*:instance/*\",\"Sid\":\"RequireImdsV2OnRunInstances\"},{\"Action\":[\"ec2:ModifyInstanceMetadataOptions\"],\"Condition\":{\"ArnNotLike\":{\"aws:PrincipalArn\":[\"arn:aws:iam::*:role/OrgBreakGlass\"]}},\"Effect\":\"Deny\",\"Resource\":\"*\",\"Sid\":\"DenyImdsDowngrade\"}],\"Version\":\"2012-10-17\"}",
+                "description": "Require IMDSv2 on new instances and block downgrading it.",
+                "name": "guardrail-require-imdsv2",
+                "skip_destroy": null,
+                "tags": {
+                  "Strategy": "deny-list"
+                },
+                "tags_all": {
+                  "Strategy": "deny-list"
+                },
+                "type": "SERVICE_CONTROL_POLICY"
+              },
+              "sensitive_values": {
+                "tags": {},
+                "tags_all": {}
+              }
+            },
+            {
+              "address": "module.scps.aws_organizations_policy.this[\"s3-require-kms\"]",
+              "mode": "managed",
+              "type": "aws_organizations_policy",
+              "name": "this",
+              "index": "s3-require-kms",
+              "provider_name": "registry.terraform.io/hashicorp/aws",
+              "schema_version": 0,
+              "values": {
+                "content": "{\"Statement\":[{\"Action\":[\"s3:PutObject\"],\"Condition\":{\"ArnNotLike\":{\"aws:PrincipalArn\":[\"arn:aws:iam::*:role/OrgBreakGlass\"]},\"StringNotEqualsIfExists\":{\"s3:x-amz-server-side-encryption\":[\"aws:kms\",\"aws:kms:dsse\"]}},\"Effect\":\"Deny\",\"Resource\":\"*\",\"Sid\":\"DenyNonKmsPutObject\"}],\"Version\":\"2012-10-17\"}",
+                "description": "Deny S3 PutObject that asks for anything other than SSE-KMS.",
+                "name": "guardrail-s3-require-kms",
+                "skip_destroy": null,
+                "tags": {
+                  "Strategy": "deny-list"
+                },
+                "tags_all": {
+                  "Strategy": "deny-list"
+                },
+                "type": "SERVICE_CONTROL_POLICY"
+              },
+              "sensitive_values": {
+                "tags": {},
+                "tags_all": {}
+              }
+            },
+            {
+              "address": "module.scps.aws_organizations_policy_attachment.this[\"deny-leave-org/0\"]",
+              "mode": "managed",
+              "type": "aws_organizations_policy_attachment",
+              "name": "this",
+              "index": "deny-leave-org/0",
+              "provider_name": "registry.terraform.io/hashicorp/aws",
+              "schema_version": 0,
+              "values": {
+                "skip_destroy": null,
+                "target_id": "r-a1b2"
+              },
+              "sensitive_values": {}
+            },
+            {
+              "address": "module.scps.aws_organizations_policy_attachment.this[\"protect-cloudtrail/0\"]",
+              "mode": "managed",
+              "type": "aws_organizations_policy_attachment",
+              "name": "this",
+              "index": "protect-cloudtrail/0",
+              "provider_name": "registry.terraform.io/hashicorp/aws",
+              "schema_version": 0,
+              "values": {
+                "skip_destroy": null,
+                "target_id": "r-a1b2"
+              },
+              "sensitive_values": {}
+            },
+            {
+              "address": "module.scps.aws_organizations_policy_attachment.this[\"protect-kms-keys/0\"]",
+              "mode": "managed",
+              "type": "aws_organizations_policy_attachment",
+              "name": "this",
+              "index": "protect-kms-keys/0",
+              "provider_name": "registry.terraform.io/hashicorp/aws",
+              "schema_version": 0,
+              "values": {
+                "skip_destroy": null,
+                "target_id": "r-a1b2"
+              },
+              "sensitive_values": {}
+            },
+            {
+              "address": "module.scps.aws_organizations_policy_attachment.this[\"protect-security-services/0\"]",
+              "mode": "managed",
+              "type": "aws_organizations_policy_attachment",
+              "name": "this",
+              "index": "protect-security-services/0",
+              "provider_name": "registry.terraform.io/hashicorp/aws",
+              "schema_version": 0,
+              "values": {
+                "skip_destroy": null,
+                "target_id": "r-a1b2"
+              },
+              "sensitive_values": {}
+            },
+            {
+              "address": "module.scps.aws_organizations_policy_attachment.this[\"region-deny/0\"]",
+              "mode": "managed",
+              "type": "aws_organizations_policy_attachment",
+              "name": "this",
+              "index": "region-deny/0",
+              "provider_name": "registry.terraform.io/hashicorp/aws",
+              "schema_version": 0,
+              "values": {
+                "skip_destroy": null
+              },
+              "sensitive_values": {}
+            },
+            {
+              "address": "module.scps.aws_organizations_policy_attachment.this[\"region-deny/1\"]",
+              "mode": "managed",
+              "type": "aws_organizations_policy_attachment",
+              "name": "this",
+              "index": "region-deny/1",
+              "provider_name": "registry.terraform.io/hashicorp/aws",
+              "schema_version": 0,
+              "values": {
+                "skip_destroy": null
+              },
+              "sensitive_values": {}
+            },
+            {
+              "address": "module.scps.aws_organizations_policy_attachment.this[\"require-imdsv2/0\"]",
+              "mode": "managed",
+              "type": "aws_organizations_policy_attachment",
+              "name": "this",
+              "index": "require-imdsv2/0",
+              "provider_name": "registry.terraform.io/hashicorp/aws",
+              "schema_version": 0,
+              "values": {
+                "skip_destroy": null
+              },
+              "sensitive_values": {}
+            },
+            {
+              "address": "module.scps.aws_organizations_policy_attachment.this[\"require-imdsv2/1\"]",
+              "mode": "managed",
+              "type": "aws_organizations_policy_attachment",
+              "name": "this",
+              "index": "require-imdsv2/1",
+              "provider_name": "registry.terraform.io/hashicorp/aws",
+              "schema_version": 0,
+              "values": {
+                "skip_destroy": null
+              },
+              "sensitive_values": {}
+            },
+            {
+              "address": "module.scps.aws_organizations_policy_attachment.this[\"s3-require-kms/0\"]",
+              "mode": "managed",
+              "type": "aws_organizations_policy_attachment",
+              "name": "this",
+              "index": "s3-require-kms/0",
+              "provider_name": "registry.terraform.io/hashicorp/aws",
+              "schema_version": 0,
+              "values": {
+                "skip_destroy": null
+              },
+              "sensitive_values": {}
+            }
+          ],
+          "address": "module.scps"
+        }
+      ]
+    }
+  },
+  "resource_changes": [
+    {
+      "address": "module.delegated_admin_boundary.aws_iam_policy.this",
+      "module_address": "module.delegated_admin_boundary",
+      "mode": "managed",
+      "type": "aws_iam_policy",
+      "name": "this",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "delay_after_policy_creation_in_ms": null,
+          "description": "Permission boundary for delegated IAM admins.",
+          "name": "DelegatedAdminBoundary",
+          "path": "/delegated/",
+          "policy": "{\"Statement\":[{\"Effect\":\"Allow\",\"NotAction\":[\"iam:*\",\"organizations:*\",\"account:*\"],\"Resource\":\"*\",\"Sid\":\"AllowNonIamServices\"},{\"Action\":[\"iam:Get*\",\"iam:List*\",\"iam:SimulatePrincipalPolicy\"],\"Effect\":\"Allow\",\"Resource\":\"*\",\"Sid\":\"AllowIamRead\"},{\"Action\":[\"iam:CreateRole\",\"iam:CreateUser\",\"iam:PutRolePermissionsBoundary\",\"iam:PutUserPermissionsBoundary\"],\"Condition\":{\"StringLike\":{\"iam:PermissionsBoundary\":\"arn:aws:iam::*:policy/delegated/DelegatedAdminBoundary\"}},\"Effect\":\"Allow\",\"Resource\":\"*\",\"Sid\":\"AllowCreateWithBoundary\"},{\"Action\":[\"iam:AttachRolePolicy\",\"iam:DeleteRole\",\"iam:DeleteRolePolicy\",\"iam:DetachRolePolicy\",\"iam:PassRole\",\"iam:PutRolePolicy\",\"iam:TagRole\",\"iam:UntagRole\",\"iam:UpdateAssumeRolePolicy\",\"iam:UpdateRole\"],\"Effect\":\"Allow\",\"Resource\":\"arn:aws:iam::*:role/delegated/*\",\"Sid\":\"AllowManageDelegatedRoles\"},{\"Action\":[\"iam:DeleteRolePermissionsBoundary\",\"iam:DeleteUserPermissionsBoundary\"],\"Effect\":\"Deny\",\"Resource\":\"*\",\"Sid\":\"DenyBoundaryRemoval\"},{\"Action\":[\"iam:CreatePolicyVersion\",\"iam:DeletePolicy\",\"iam:DeletePolicyVersion\",\"iam:SetDefaultPolicyVersion\"],\"Effect\":\"Deny\",\"Resource\":\"arn:aws:iam::*:policy/delegated/DelegatedAdminBoundary\",\"Sid\":\"DenyBoundaryPolicyEdits\"},{\"Action\":[\"iam:*\"],\"Effect\":\"Deny\",\"Resource\":[\"arn:aws:iam::*:role/OrgBreakGlass\",\"arn:aws:iam::*:role/OrganizationAccountAccessRole\"],\"Sid\":\"DenyProtectedRoles\"}],\"Version\":\"2012-10-17\"}",
+          "tags": {
+            "Purpose": "permission-boundary"
+          },
+          "tags_all": {
+            "Purpose": "permission-boundary"
+          }
+        },
+        "after_unknown": {
+          "arn": true,
+          "attachment_count": true,
+          "id": true,
+          "name_prefix": true,
+          "policy_id": true,
+          "tags": {},
+          "tags_all": {}
+        },
+        "before_sensitive": false,
+        "after_sensitive": {
+          "tags": {},
+          "tags_all": {}
+        }
+      }
+    },
+    {
+      "address": "module.ous.aws_organizations_organizational_unit.child[\"NonProd\"]",
+      "module_address": "module.ous",
+      "mode": "managed",
+      "type": "aws_organizations_organizational_unit",
+      "name": "child",
+      "index": "NonProd",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "NonProd",
+          "tags": null
+        },
+        "after_unknown": {
+          "accounts": true,
+          "arn": true,
+          "id": true,
+          "parent_id": true,
+          "tags_all": true
+        },
+        "before_sensitive": false,
+        "after_sensitive": {
+          "accounts": [],
+          "tags_all": {}
+        }
+      }
+    },
+    {
+      "address": "module.ous.aws_organizations_organizational_unit.child[\"Prod\"]",
+      "module_address": "module.ous",
+      "mode": "managed",
+      "type": "aws_organizations_organizational_unit",
+      "name": "child",
+      "index": "Prod",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "Prod",
+          "tags": null
+        },
+        "after_unknown": {
+          "accounts": true,
+          "arn": true,
+          "id": true,
+          "parent_id": true,
+          "tags_all": true
+        },
+        "before_sensitive": false,
+        "after_sensitive": {
+          "accounts": [],
+          "tags_all": {}
+        }
+      }
+    },
+    {
+      "address": "module.ous.aws_organizations_organizational_unit.top[\"Infrastructure\"]",
+      "module_address": "module.ous",
+      "mode": "managed",
+      "type": "aws_organizations_organizational_unit",
+      "name": "top",
+      "index": "Infrastructure",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "Infrastructure",
+          "parent_id": "r-a1b2",
+          "tags": null
+        },
+        "after_unknown": {
+          "accounts": true,
+          "arn": true,
+          "id": true,
+          "tags_all": true
+        },
+        "before_sensitive": false,
+        "after_sensitive": {
+          "accounts": [],
+          "tags_all": {}
+        }
+      }
+    },
+    {
+      "address": "module.ous.aws_organizations_organizational_unit.top[\"Sandbox\"]",
+      "module_address": "module.ous",
+      "mode": "managed",
+      "type": "aws_organizations_organizational_unit",
+      "name": "top",
+      "index": "Sandbox",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "Sandbox",
+          "parent_id": "r-a1b2",
+          "tags": null
+        },
+        "after_unknown": {
+          "accounts": true,
+          "arn": true,
+          "id": true,
+          "tags_all": true
+        },
+        "before_sensitive": false,
+        "after_sensitive": {
+          "accounts": [],
+          "tags_all": {}
+        }
+      }
+    },
+    {
+      "address": "module.ous.aws_organizations_organizational_unit.top[\"Security\"]",
+      "module_address": "module.ous",
+      "mode": "managed",
+      "type": "aws_organizations_organizational_unit",
+      "name": "top",
+      "index": "Security",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "Security",
+          "parent_id": "r-a1b2",
+          "tags": null
+        },
+        "after_unknown": {
+          "accounts": true,
+          "arn": true,
+          "id": true,
+          "tags_all": true
+        },
+        "before_sensitive": false,
+        "after_sensitive": {
+          "accounts": [],
+          "tags_all": {}
+        }
+      }
+    },
+    {
+      "address": "module.ous.aws_organizations_organizational_unit.top[\"Suspended\"]",
+      "module_address": "module.ous",
+      "mode": "managed",
+      "type": "aws_organizations_organizational_unit",
+      "name": "top",
+      "index": "Suspended",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "Suspended",
+          "parent_id": "r-a1b2",
+          "tags": null
+        },
+        "after_unknown": {
+          "accounts": true,
+          "arn": true,
+          "id": true,
+          "tags_all": true
+        },
+        "before_sensitive": false,
+        "after_sensitive": {
+          "accounts": [],
+          "tags_all": {}
+        }
+      }
+    },
+    {
+      "address": "module.ous.aws_organizations_organizational_unit.top[\"Workloads\"]",
+      "module_address": "module.ous",
+      "mode": "managed",
+      "type": "aws_organizations_organizational_unit",
+      "name": "top",
+      "index": "Workloads",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "Workloads",
+          "parent_id": "r-a1b2",
+          "tags": null
+        },
+        "after_unknown": {
+          "accounts": true,
+          "arn": true,
+          "id": true,
+          "tags_all": true
+        },
+        "before_sensitive": false,
+        "after_sensitive": {
+          "accounts": [],
+          "tags_all": {}
+        }
+      }
+    },
+    {
+      "address": "module.scps.aws_organizations_policy.this[\"deny-leave-org\"]",
+      "module_address": "module.scps",
+      "mode": "managed",
+      "type": "aws_organizations_policy",
+      "name": "this",
+      "index": "deny-leave-org",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "content": "{\"Statement\":[{\"Action\":[\"organizations:LeaveOrganization\"],\"Condition\":{\"ArnNotLike\":{\"aws:PrincipalArn\":[\"arn:aws:iam::*:role/OrgBreakGlass\"]}},\"Effect\":\"Deny\",\"Resource\":\"*\",\"Sid\":\"DenyLeaveOrganization\"}],\"Version\":\"2012-10-17\"}",
+          "description": "Deny member accounts leaving the organization.",
+          "name": "guardrail-deny-leave-org",
+          "skip_destroy": null,
+          "tags": {
+            "Strategy": "deny-list"
+          },
+          "tags_all": {
+            "Strategy": "deny-list"
+          },
+          "type": "SERVICE_CONTROL_POLICY"
+        },
+        "after_unknown": {
+          "arn": true,
+          "id": true,
+          "tags": {},
+          "tags_all": {}
+        },
+        "before_sensitive": false,
+        "after_sensitive": {
+          "tags": {},
+          "tags_all": {}
+        }
+      }
+    },
+    {
+      "address": "module.scps.aws_organizations_policy.this[\"protect-cloudtrail\"]",
+      "module_address": "module.scps",
+      "mode": "managed",
+      "type": "aws_organizations_policy",
+      "name": "this",
+      "index": "protect-cloudtrail",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "content": "{\"Statement\":[{\"Action\":[\"cloudtrail:DeleteTrail\",\"cloudtrail:PutEventSelectors\",\"cloudtrail:StopLogging\",\"cloudtrail:UpdateTrail\"],\"Condition\":{\"ArnNotLike\":{\"aws:PrincipalArn\":[\"arn:aws:iam::*:role/OrgBreakGlass\"]}},\"Effect\":\"Deny\",\"Resource\":\"*\",\"Sid\":\"DenyCloudTrailTamper\"}],\"Version\":\"2012-10-17\"}",
+          "description": "Deny stopping, deleting or reconfiguring CloudTrail.",
+          "name": "guardrail-protect-cloudtrail",
+          "skip_destroy": null,
+          "tags": {
+            "Strategy": "deny-list"
+          },
+          "tags_all": {
+            "Strategy": "deny-list"
+          },
+          "type": "SERVICE_CONTROL_POLICY"
+        },
+        "after_unknown": {
+          "arn": true,
+          "id": true,
+          "tags": {},
+          "tags_all": {}
+        },
+        "before_sensitive": false,
+        "after_sensitive": {
+          "tags": {},
+          "tags_all": {}
+        }
+      }
+    },
+    {
+      "address": "module.scps.aws_organizations_policy.this[\"protect-kms-keys\"]",
+      "module_address": "module.scps",
+      "mode": "managed",
+      "type": "aws_organizations_policy",
+      "name": "this",
+      "index": "protect-kms-keys",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "content": "{\"Statement\":[{\"Action\":[\"kms:DeleteCustomKeyStore\",\"kms:DeleteImportedKeyMaterial\",\"kms:ScheduleKeyDeletion\"],\"Condition\":{\"ArnNotLike\":{\"aws:PrincipalArn\":[\"arn:aws:iam::*:role/OrgBreakGlass\"]}},\"Effect\":\"Deny\",\"Resource\":\"*\",\"Sid\":\"DenyKmsKeyDeletion\"}],\"Version\":\"2012-10-17\"}",
+          "description": "Deny KMS key deletion outside the break-glass role.",
+          "name": "guardrail-protect-kms-keys",
+          "skip_destroy": null,
+          "tags": {
+            "Strategy": "deny-list"
+          },
+          "tags_all": {
+            "Strategy": "deny-list"
+          },
+          "type": "SERVICE_CONTROL_POLICY"
+        },
+        "after_unknown": {
+          "arn": true,
+          "id": true,
+          "tags": {},
+          "tags_all": {}
+        },
+        "before_sensitive": false,
+        "after_sensitive": {
+          "tags": {},
+          "tags_all": {}
+        }
+      }
+    },
+    {
+      "address": "module.scps.aws_organizations_policy.this[\"protect-security-services\"]",
+      "module_address": "module.scps",
+      "mode": "managed",
+      "type": "aws_organizations_policy",
+      "name": "this",
+      "index": "protect-security-services",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "content": "{\"Statement\":[{\"Action\":[\"guardduty:DeleteDetector\",\"guardduty:DeleteMembers\",\"guardduty:DisassociateFromAdministratorAccount\",\"guardduty:DisassociateFromMasterAccount\",\"guardduty:DisassociateMembers\",\"guardduty:StopMonitoringMembers\",\"guardduty:UpdateDetector\"],\"Condition\":{\"ArnNotLike\":{\"aws:PrincipalArn\":[\"arn:aws:iam::*:role/OrgBreakGlass\"]}},\"Effect\":\"Deny\",\"Resource\":\"*\",\"Sid\":\"DenyGuardDutyDisable\"},{\"Action\":[\"config:DeleteConfigurationRecorder\",\"config:DeleteDeliveryChannel\",\"config:DeleteRetentionConfiguration\",\"config:PutConfigurationRecorder\",\"config:StopConfigurationRecorder\"],\"Condition\":{\"ArnNotLike\":{\"aws:PrincipalArn\":[\"arn:aws:iam::*:role/OrgBreakGlass\"]}},\"Effect\":\"Deny\",\"Resource\":\"*\",\"Sid\":\"DenyConfigDisable\"},{\"Action\":[\"securityhub:BatchDisableStandards\",\"securityhub:DeleteMembers\",\"securityhub:DisableSecurityHub\",\"securityhub:DisassociateFromAdministratorAccount\",\"securityhub:DisassociateFromMasterAccount\",\"securityhub:DisassociateMembers\"],\"Condition\":{\"ArnNotLike\":{\"aws:PrincipalArn\":[\"arn:aws:iam::*:role/OrgBreakGlass\"]}},\"Effect\":\"Deny\",\"Resource\":\"*\",\"Sid\":\"DenySecurityHubDisable\"}],\"Version\":\"2012-10-17\"}",
+          "description": "Deny disabling GuardDuty, AWS Config and Security Hub.",
+          "name": "guardrail-protect-security-services",
+          "skip_destroy": null,
+          "tags": {
+            "Strategy": "deny-list"
+          },
+          "tags_all": {
+            "Strategy": "deny-list"
+          },
+          "type": "SERVICE_CONTROL_POLICY"
+        },
+        "after_unknown": {
+          "arn": true,
+          "id": true,
+          "tags": {},
+          "tags_all": {}
+        },
+        "before_sensitive": false,
+        "after_sensitive": {
+          "tags": {},
+          "tags_all": {}
+        }
+      }
+    },
+    {
+      "address": "module.scps.aws_organizations_policy.this[\"region-deny\"]",
+      "module_address": "module.scps",
+      "mode": "managed",
+      "type": "aws_organizations_policy",
+      "name": "this",
+      "index": "region-deny",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "content": "{\"Statement\":[{\"Condition\":{\"ArnNotLike\":{\"aws:PrincipalArn\":[\"arn:aws:iam::*:role/OrgBreakGlass\"]},\"StringEquals\":{\"aws:RequestedRegion\":[\"af-south-1\",\"ap-east-1\",\"me-central-1\",\"sa-east-1\"]}},\"Effect\":\"Deny\",\"NotAction\":[\"cloudfront:*\",\"iam:*\",\"organizations:*\",\"route53:*\",\"route53domains:*\",\"sts:*\",\"support:*\",\"waf:*\"],\"Resource\":\"*\",\"Sid\":\"DenyListedRegions\"}],\"Version\":\"2012-10-17\"}",
+          "description": "Deny API calls in regions on the deny list, except global services.",
+          "name": "guardrail-region-deny",
+          "skip_destroy": null,
+          "tags": {
+            "Strategy": "deny-list"
+          },
+          "tags_all": {
+            "Strategy": "deny-list"
+          },
+          "type": "SERVICE_CONTROL_POLICY"
+        },
+        "after_unknown": {
+          "arn": true,
+          "id": true,
+          "tags": {},
+          "tags_all": {}
+        },
+        "before_sensitive": false,
+        "after_sensitive": {
+          "tags": {},
+          "tags_all": {}
+        }
+      }
+    },
+    {
+      "address": "module.scps.aws_organizations_policy.this[\"require-imdsv2\"]",
+      "module_address": "module.scps",
+      "mode": "managed",
+      "type": "aws_organizations_policy",
+      "name": "this",
+      "index": "require-imdsv2",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "content": "{\"Statement\":[{\"Action\":[\"ec2:RunInstances\"],\"Condition\":{\"ArnNotLike\":{\"aws:PrincipalArn\":[\"arn:aws:iam::*:role/OrgBreakGlass\"]},\"StringNotEquals\":{\"ec2:MetadataHttpTokens\":\"required\"}},\"Effect\":\"Deny\",\"Resource\":\"arn:aws:ec2:*:*:instance/*\",\"Sid\":\"RequireImdsV2OnRunInstances\"},{\"Action\":[\"ec2:ModifyInstanceMetadataOptions\"],\"Condition\":{\"ArnNotLike\":{\"aws:PrincipalArn\":[\"arn:aws:iam::*:role/OrgBreakGlass\"]}},\"Effect\":\"Deny\",\"Resource\":\"*\",\"Sid\":\"DenyImdsDowngrade\"}],\"Version\":\"2012-10-17\"}",
+          "description": "Require IMDSv2 on new instances and block downgrading it.",
+          "name": "guardrail-require-imdsv2",
+          "skip_destroy": null,
+          "tags": {
+            "Strategy": "deny-list"
+          },
+          "tags_all": {
+            "Strategy": "deny-list"
+          },
+          "type": "SERVICE_CONTROL_POLICY"
+        },
+        "after_unknown": {
+          "arn": true,
+          "id": true,
+          "tags": {},
+          "tags_all": {}
+        },
+        "before_sensitive": false,
+        "after_sensitive": {
+          "tags": {},
+          "tags_all": {}
+        }
+      }
+    },
+    {
+      "address": "module.scps.aws_organizations_policy.this[\"s3-require-kms\"]",
+      "module_address": "module.scps",
+      "mode": "managed",
+      "type": "aws_organizations_policy",
+      "name": "this",
+      "index": "s3-require-kms",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "content": "{\"Statement\":[{\"Action\":[\"s3:PutObject\"],\"Condition\":{\"ArnNotLike\":{\"aws:PrincipalArn\":[\"arn:aws:iam::*:role/OrgBreakGlass\"]},\"StringNotEqualsIfExists\":{\"s3:x-amz-server-side-encryption\":[\"aws:kms\",\"aws:kms:dsse\"]}},\"Effect\":\"Deny\",\"Resource\":\"*\",\"Sid\":\"DenyNonKmsPutObject\"}],\"Version\":\"2012-10-17\"}",
+          "description": "Deny S3 PutObject that asks for anything other than SSE-KMS.",
+          "name": "guardrail-s3-require-kms",
+          "skip_destroy": null,
+          "tags": {
+            "Strategy": "deny-list"
+          },
+          "tags_all": {
+            "Strategy": "deny-list"
+          },
+          "type": "SERVICE_CONTROL_POLICY"
+        },
+        "after_unknown": {
+          "arn": true,
+          "id": true,
+          "tags": {},
+          "tags_all": {}
+        },
+        "before_sensitive": false,
+        "after_sensitive": {
+          "tags": {},
+          "tags_all": {}
+        }
+      }
+    },
+    {
+      "address": "module.scps.aws_organizations_policy_attachment.this[\"deny-leave-org/0\"]",
+      "module_address": "module.scps",
+      "mode": "managed",
+      "type": "aws_organizations_policy_attachment",
+      "name": "this",
+      "index": "deny-leave-org/0",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "skip_destroy": null,
+          "target_id": "r-a1b2"
+        },
+        "after_unknown": {
+          "id": true,
+          "policy_id": true
+        },
+        "before_sensitive": false,
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "module.scps.aws_organizations_policy_attachment.this[\"protect-cloudtrail/0\"]",
+      "module_address": "module.scps",
+      "mode": "managed",
+      "type": "aws_organizations_policy_attachment",
+      "name": "this",
+      "index": "protect-cloudtrail/0",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "skip_destroy": null,
+          "target_id": "r-a1b2"
+        },
+        "after_unknown": {
+          "id": true,
+          "policy_id": true
+        },
+        "before_sensitive": false,
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "module.scps.aws_organizations_policy_attachment.this[\"protect-kms-keys/0\"]",
+      "module_address": "module.scps",
+      "mode": "managed",
+      "type": "aws_organizations_policy_attachment",
+      "name": "this",
+      "index": "protect-kms-keys/0",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "skip_destroy": null,
+          "target_id": "r-a1b2"
+        },
+        "after_unknown": {
+          "id": true,
+          "policy_id": true
+        },
+        "before_sensitive": false,
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "module.scps.aws_organizations_policy_attachment.this[\"protect-security-services/0\"]",
+      "module_address": "module.scps",
+      "mode": "managed",
+      "type": "aws_organizations_policy_attachment",
+      "name": "this",
+      "index": "protect-security-services/0",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "skip_destroy": null,
+          "target_id": "r-a1b2"
+        },
+        "after_unknown": {
+          "id": true,
+          "policy_id": true
+        },
+        "before_sensitive": false,
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "module.scps.aws_organizations_policy_attachment.this[\"region-deny/0\"]",
+      "module_address": "module.scps",
+      "mode": "managed",
+      "type": "aws_organizations_policy_attachment",
+      "name": "this",
+      "index": "region-deny/0",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "skip_destroy": null
+        },
+        "after_unknown": {
+          "id": true,
+          "policy_id": true,
+          "target_id": true
+        },
+        "before_sensitive": false,
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "module.scps.aws_organizations_policy_attachment.this[\"region-deny/1\"]",
+      "module_address": "module.scps",
+      "mode": "managed",
+      "type": "aws_organizations_policy_attachment",
+      "name": "this",
+      "index": "region-deny/1",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "skip_destroy": null
+        },
+        "after_unknown": {
+          "id": true,
+          "policy_id": true,
+          "target_id": true
+        },
+        "before_sensitive": false,
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "module.scps.aws_organizations_policy_attachment.this[\"require-imdsv2/0\"]",
+      "module_address": "module.scps",
+      "mode": "managed",
+      "type": "aws_organizations_policy_attachment",
+      "name": "this",
+      "index": "require-imdsv2/0",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "skip_destroy": null
+        },
+        "after_unknown": {
+          "id": true,
+          "policy_id": true,
+          "target_id": true
+        },
+        "before_sensitive": false,
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "module.scps.aws_organizations_policy_attachment.this[\"require-imdsv2/1\"]",
+      "module_address": "module.scps",
+      "mode": "managed",
+      "type": "aws_organizations_policy_attachment",
+      "name": "this",
+      "index": "require-imdsv2/1",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "skip_destroy": null
+        },
+        "after_unknown": {
+          "id": true,
+          "policy_id": true,
+          "target_id": true
+        },
+        "before_sensitive": false,
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "module.scps.aws_organizations_policy_attachment.this[\"s3-require-kms/0\"]",
+      "module_address": "module.scps",
+      "mode": "managed",
+      "type": "aws_organizations_policy_attachment",
+      "name": "this",
+      "index": "s3-require-kms/0",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "skip_destroy": null
+        },
+        "after_unknown": {
+          "id": true,
+          "policy_id": true,
+          "target_id": true
+        },
+        "before_sensitive": false,
+        "after_sensitive": {}
+      }
+    }
+  ],
+  "output_changes": {
+    "boundary_arn": {
+      "actions": [
+        "create"
+      ],
+      "before": null,
+      "after_unknown": true,
+      "before_sensitive": false,
+      "after_sensitive": false
+    },
+    "ou_ids": {
+      "actions": [
+        "create"
+      ],
+      "before": null,
+      "after": {},
+      "after_unknown": {
+        "Infrastructure": true,
+        "NonProd": true,
+        "Prod": true,
+        "Sandbox": true,
+        "Security": true,
+        "Suspended": true,
+        "Workloads": true
+      },
+      "before_sensitive": false,
+      "after_sensitive": false
+    },
+    "scp_sizes": {
+      "actions": [
+        "create"
+      ],
+      "before": null,
+      "after": {
+        "deny-leave-org": 232,
+        "protect-cloudtrail": 303,
+        "protect-kms-keys": 280,
+        "protect-security-services": 1152,
+        "region-deny": 390,
+        "require-imdsv2": 496,
+        "s3-require-kms": 300
+      },
+      "after_unknown": false,
+      "before_sensitive": false,
+      "after_sensitive": false
+    }
+  },
+  "prior_state": {
+    "format_version": "1.0",
+    "terraform_version": "1.9.8",
+    "values": {
+      "outputs": {
+        "scp_sizes": {
+          "sensitive": false,
+          "value": {
+            "deny-leave-org": 232,
+            "protect-cloudtrail": 303,
+            "protect-kms-keys": 280,
+            "protect-security-services": 1152,
+            "region-deny": 390,
+            "require-imdsv2": 496,
+            "s3-require-kms": 300
+          },
+          "type": [
+            "object",
+            {
+              "deny-leave-org": "number",
+              "protect-cloudtrail": "number",
+              "protect-kms-keys": "number",
+              "protect-security-services": "number",
+              "region-deny": "number",
+              "require-imdsv2": "number",
+              "s3-require-kms": "number"
+            }
+          ]
+        }
+      },
+      "root_module": {}
+    }
+  },
+  "configuration": {
+    "provider_config": {
+      "aws": {
+        "name": "aws",
+        "full_name": "registry.terraform.io/hashicorp/aws",
+        "version_constraint": ">= 5.70.0",
+        "expressions": {
+          "access_key": {
+            "constant_value": "fixture"
+          },
+          "region": {
+            "constant_value": "us-east-1"
+          },
+          "secret_key": {
+            "constant_value": "fixture"
+          },
+          "skip_credentials_validation": {
+            "constant_value": true
+          },
+          "skip_metadata_api_check": {
+            "constant_value": true
+          },
+          "skip_requesting_account_id": {
+            "constant_value": true
+          }
+        }
+      }
+    },
+    "root_module": {
+      "outputs": {
+        "boundary_arn": {
+          "expression": {
+            "references": [
+              "module.delegated_admin_boundary.arn",
+              "module.delegated_admin_boundary"
+            ]
+          }
+        },
+        "ou_ids": {
+          "expression": {
+            "references": [
+              "module.ous.ou_ids",
+              "module.ous"
+            ]
+          }
+        },
+        "scp_sizes": {
+          "expression": {
+            "references": [
+              "module.scps.policy_sizes",
+              "module.scps"
+            ]
+          }
+        }
+      },
+      "module_calls": {
+        "delegated_admin_boundary": {
+          "source": "../../modules/permission-boundary",
+          "module": {
+            "outputs": {
+              "arn": {
+                "expression": {
+                  "references": [
+                    "aws_iam_policy.this.arn",
+                    "aws_iam_policy.this"
+                  ]
+                }
+              }
+            },
+            "resources": [
+              {
+                "address": "aws_iam_policy.this",
+                "mode": "managed",
+                "type": "aws_iam_policy",
+                "name": "this",
+                "provider_config_key": "aws",
+                "expressions": {
+                  "description": {
+                    "constant_value": "Permission boundary for delegated IAM admins."
+                  },
+                  "name": {
+                    "references": [
+                      "var.name"
+                    ]
+                  },
+                  "path": {
+                    "references": [
+                      "var.path"
+                    ]
+                  },
+                  "policy": {
+                    "references": [
+                      "local.statements"
+                    ]
+                  },
+                  "tags": {
+                    "references": [
+                      "var.tags"
+                    ]
+                  }
+                },
+                "schema_version": 0
+              }
+            ],
+            "variables": {
+              "account_id": {
+                "default": "*",
+                "description": "Account the boundary is created in. \"*\" works because a boundary must live in the same account as the role."
+              },
+              "name": {
+                "default": "DelegatedAdminBoundary",
+                "description": "Name of the boundary policy."
+              },
+              "path": {
+                "default": "/delegated/",
+                "description": "IAM path for the boundary policy and for roles delegated admins may manage."
+              },
+              "protected_role_names": {
+                "default": [
+                  "OrgBreakGlass",
+                  "OrganizationAccountAccessRole"
+                ],
+                "description": "Roles delegated admins can never modify (break-glass, org access)."
+              },
+              "tags": {
+                "default": {}
+              }
+            }
+          }
+        },
+        "ous": {
+          "source": "../../modules/ou-structure",
+          "expressions": {
+            "root_id": {
+              "references": [
+                "var.root_id"
+              ]
+            }
+          },
+          "module": {
+            "outputs": {
+              "ou_ids": {
+                "expression": {
+                  "references": [
+                    "aws_organizations_organizational_unit.top",
+                    "aws_organizations_organizational_unit.child"
+                  ]
+                },
+                "description": "OU IDs keyed by OU name."
+              }
+            },
+            "resources": [
+              {
+                "address": "aws_organizations_organizational_unit.child",
+                "mode": "managed",
+                "type": "aws_organizations_organizational_unit",
+                "name": "child",
+                "provider_config_key": "aws",
+                "expressions": {
+                  "name": {
+                    "references": [
+                      "each.key"
+                    ]
+                  },
+                  "parent_id": {
+                    "references": [
+                      "aws_organizations_organizational_unit.top",
+                      "each.value"
+                    ]
+                  },
+                  "tags": {
+                    "references": [
+                      "var.tags"
+                    ]
+                  }
+                },
+                "schema_version": 0,
+                "for_each_expression": {
+                  "references": [
+                    "var.child_ous"
+                  ]
+                }
+              },
+              {
+                "address": "aws_organizations_organizational_unit.top",
+                "mode": "managed",
+                "type": "aws_organizations_organizational_unit",
+                "name": "top",
+                "provider_config_key": "aws",
+                "expressions": {
+                  "name": {
+                    "references": [
+                      "each.value"
+                    ]
+                  },
+                  "parent_id": {
+                    "references": [
+                      "var.root_id"
+                    ]
+                  },
+                  "tags": {
+                    "references": [
+                      "var.tags"
+                    ]
+                  }
+                },
+                "schema_version": 0,
+                "for_each_expression": {
+                  "references": [
+                    "var.top_level_ous"
+                  ]
+                }
+              }
+            ],
+            "variables": {
+              "child_ous": {
+                "default": {
+                  "NonProd": "Workloads",
+                  "Prod": "Workloads"
+                },
+                "description": "Second-level OUs, keyed by name, value is the parent top-level OU name."
+              },
+              "root_id": {
+                "description": "Organization root ID (r-xxxx)."
+              },
+              "tags": {
+                "default": {},
+                "description": "Tags applied to every OU."
+              },
+              "top_level_ous": {
+                "default": [
+                  "Infrastructure",
+                  "Sandbox",
+                  "Security",
+                  "Suspended",
+                  "Workloads"
+                ],
+                "description": "OUs created directly under the root."
+              }
+            }
+          }
+        },
+        "scps": {
+          "source": "../../modules/scp",
+          "expressions": {
+            "attachments": {
+              "references": [
+                "var.root_id",
+                "var.root_id",
+                "var.root_id",
+                "var.root_id",
+                "module.ous.ou_ids[\"Workloads\"]",
+                "module.ous.ou_ids",
+                "module.ous",
+                "module.ous.ou_ids[\"Sandbox\"]",
+                "module.ous.ou_ids",
+                "module.ous",
+                "module.ous.ou_ids[\"Workloads\"]",
+                "module.ous.ou_ids",
+                "module.ous",
+                "module.ous.ou_ids[\"Workloads\"]",
+                "module.ous.ou_ids",
+                "module.ous",
+                "module.ous.ou_ids[\"Sandbox\"]",
+                "module.ous.ou_ids",
+                "module.ous"
+              ]
+            },
+            "break_glass_principal_arns": {
+              "references": [
+                "var.break_glass_principal_arns"
+              ]
+            },
+            "denied_regions": {
+              "references": [
+                "var.denied_regions"
+              ]
+            }
+          },
+          "module": {
+            "outputs": {
+              "policy_ids": {
+                "expression": {
+                  "references": [
+                    "aws_organizations_policy.this"
+                  ]
+                },
+                "description": "SCP IDs keyed by policy name (without prefix)."
+              },
+              "policy_sizes": {
+                "expression": {
+                  "references": [
+                    "aws_organizations_policy.this"
+                  ]
+                },
+                "description": "Rendered content length per SCP. AWS rejects anything over 5120."
+              }
+            },
+            "resources": [
+              {
+                "address": "aws_organizations_policy.this",
+                "mode": "managed",
+                "type": "aws_organizations_policy",
+                "name": "this",
+                "provider_config_key": "aws",
+                "expressions": {
+                  "content": {
+                    "references": [
+                      "each.value.statements",
+                      "each.value"
+                    ]
+                  },
+                  "description": {
+                    "references": [
+                      "each.value.description",
+                      "each.value"
+                    ]
+                  },
+                  "name": {
+                    "references": [
+                      "var.name_prefix",
+                      "each.key"
+                    ]
+                  },
+                  "tags": {
+                    "references": [
+                      "var.tags"
+                    ]
+                  },
+                  "type": {
+                    "constant_value": "SERVICE_CONTROL_POLICY"
+                  }
+                },
+                "schema_version": 0,
+                "for_each_expression": {
+                  "references": [
+                    "local.enabled"
+                  ]
+                }
+              },
+              {
+                "address": "aws_organizations_policy_attachment.this",
+                "mode": "managed",
+                "type": "aws_organizations_policy_attachment",
+                "name": "this",
+                "provider_config_key": "aws",
+                "expressions": {
+                  "policy_id": {
+                    "references": [
+                      "aws_organizations_policy.this",
+                      "each.value.policy",
+                      "each.value"
+                    ]
+                  },
+                  "target_id": {
+                    "references": [
+                      "each.value.target",
+                      "each.value"
+                    ]
+                  }
+                },
+                "schema_version": 0,
+                "for_each_expression": {
+                  "references": [
+                    "local.attachments"
+                  ]
+                }
+              }
+            ],
+            "variables": {
+              "attachments": {
+                "default": {},
+                "description": "Target IDs (root, OU or account) per policy key."
+              },
+              "break_glass_principal_arns": {
+                "default": [
+                  "arn:aws:iam::*:role/OrgBreakGlass"
+                ],
+                "description": "Principal ARN patterns exempt from every SCP. Wildcards allowed for the account ID."
+              },
+              "denied_regions": {
+                "default": [],
+                "description": "Regions where everything outside global_service_actions is denied."
+              },
+              "disabled_policies": {
+                "default": [],
+                "description": "Policy keys to skip, e.g. [\"s3-require-kms\"]."
+              },
+              "global_service_actions": {
+                "default": [
+                  "cloudfront:*",
+                  "iam:*",
+                  "organizations:*",
+                  "route53:*",
+                  "route53domains:*",
+                  "sts:*",
+                  "support:*",
+                  "waf:*"
+                ],
+                "description": "Actions exempt from the region deny. Global services sign requests in us-east-1, so they need this if us-east-1 is denied."
+              },
+              "name_prefix": {
+                "default": "guardrail",
+                "description": "Prefix for SCP names."
+              },
+              "s3_require_sse_header": {
+                "default": false,
+                "description": "Also deny PutObject requests that omit the SSE header. Breaks clients that rely on bucket default encryption."
+              },
+              "tags": {
+                "default": {},
+                "description": "Tags applied to every policy."
+              }
+            }
+          }
+        }
+      },
+      "variables": {
+        "break_glass_principal_arns": {
+          "default": [
+            "arn:aws:iam::*:role/OrgBreakGlass"
+          ]
+        },
+        "denied_regions": {
+          "default": [
+            "af-south-1",
+            "ap-east-1",
+            "me-central-1",
+            "sa-east-1"
+          ]
+        },
+        "root_id": {}
+      }
+    }
+  },
+  "relevant_attributes": [
+    {
+      "resource": "module.ous.aws_organizations_organizational_unit.child",
+      "attribute": []
+    },
+    {
+      "resource": "module.ous.aws_organizations_organizational_unit.top",
+      "attribute": []
+    },
+    {
+      "resource": "module.scps.aws_organizations_policy.this",
+      "attribute": []
+    },
+    {
+      "resource": "module.delegated_admin_boundary.aws_iam_policy.this",
+      "attribute": [
+        "arn"
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "address": {
+        "kind": "var",
+        "module": "module.delegated_admin_boundary",
+        "name": "path",
+        "to_display": "module.delegated_admin_boundary.var.path"
+      },
+      "status": "pass",
+      "instances": [
+        {
+          "address": {
+            "module": "module.delegated_admin_boundary",
+            "to_display": "module.delegated_admin_boundary.var.path"
+          },
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "address": {
+        "kind": "var",
+        "module": "module.ous",
+        "name": "child_ous",
+        "to_display": "module.ous.var.child_ous"
+      },
+      "status": "pass",
+      "instances": [
+        {
+          "address": {
+            "module": "module.ous",
+            "to_display": "module.ous.var.child_ous"
+          },
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "address": {
+        "kind": "var",
+        "module": "module.ous",
+        "name": "root_id",
+        "to_display": "module.ous.var.root_id"
+      },
+      "status": "pass",
+      "instances": [
+        {
+          "address": {
+            "module": "module.ous",
+            "to_display": "module.ous.var.root_id"
+          },
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "address": {
+        "kind": "var",
+        "module": "module.scps",
+        "name": "break_glass_principal_arns",
+        "to_display": "module.scps.var.break_glass_principal_arns"
+      },
+      "status": "pass",
+      "instances": [
+        {
+          "address": {
+            "module": "module.scps",
+            "to_display": "module.scps.var.break_glass_principal_arns"
+          },
+          "status": "pass"
+        }
+      ]
+    }
+  ],
+  "timestamp": "2026-01-03T15:21:44Z",
+  "applyable": true,
+  "complete": true,
+  "errored": false
+}

@@ -7,3 +7,4 @@ crash.log
 .terraform.lock.hcl
 !examples/**/.terraform.lock.hcl
 .DS_Store
+*_override.tf
