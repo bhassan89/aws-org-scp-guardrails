@@ -10,20 +10,44 @@ scps contains r if {
 	some r in input.resource_changes
 	r.type == "aws_organizations_policy"
 	r.change.after.type == "SERVICE_CONTROL_POLICY"
+	is_string(r.change.after.content)
 }
 
 doc(r) := json.unmarshal(r.change.after.content)
 
-# TODO single statement object, string values
+# Statement may be a single object or a list.
+statements(d) := d.Statement if is_array(d.Statement)
+
+statements(d) := [d.Statement] if is_object(d.Statement)
+
+as_array(x) := x if is_array(x)
+
+as_array(x) := [x] if is_string(x)
+
+sid(s, i) := s.Sid
+
+sid(s, i) := sprintf("#%d", [i]) if not s.Sid
+
+# Condition keys are case-insensitive in IAM.
 exempt(stmt) if {
+	some op in ["ArnNotLike", "ArnNotEquals"]
+	some key, vals in stmt.Condition[op]
+	lower(key) == "aws:principalarn"
 	some bg in break_glass_principals
-	bg in stmt.Condition.ArnNotLike["aws:PrincipalArn"]
+	bg in as_array(vals)
 }
 
 deny contains msg if {
 	some r in scps
-	some s in doc(r).Statement
+	some i, s in statements(doc(r))
 	s.Effect == "Deny"
 	not exempt(s)
-	msg := sprintf("%s: statement %v has no break-glass exemption", [r.address, s.Sid])
+	msg := sprintf("%s: statement %s has no break-glass exemption on aws:PrincipalArn", [r.address, sid(s, i)])
+}
+
+warn contains msg if {
+	some r in input.resource_changes
+	r.type == "aws_organizations_policy"
+	r.change.after_unknown.content
+	msg := sprintf("%s: content unknown at plan time, not checked", [r.address])
 }
