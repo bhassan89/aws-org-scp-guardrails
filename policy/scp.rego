@@ -2,6 +2,8 @@ package scp
 
 import rego.v1
 
+max_scp_chars := 5120
+
 default break_glass_principals := ["arn:aws:iam::*:role/OrgBreakGlass"]
 
 break_glass_principals := data.guardrails.break_glass_principals
@@ -43,6 +45,29 @@ deny contains msg if {
 	s.Effect == "Deny"
 	not exempt(s)
 	msg := sprintf("%s: statement %s has no break-glass exemption on aws:PrincipalArn", [r.address, sid(s, i)])
+}
+
+deny contains msg if {
+	some r in scps
+	n := count(r.change.after.content)
+	n > max_scp_chars
+	msg := sprintf("%s: content is %d chars, SCP limit is %d", [r.address, n, max_scp_chars])
+}
+
+# Deny-list SCPs sit next to FullAWSAccess. An Allow in them does nothing useful and
+# usually means someone confused SCPs with identity policies.
+deny contains msg if {
+	some r in scps
+	r.change.after.tags.Strategy == "deny-list"
+	some i, s in statements(doc(r))
+	s.Effect == "Allow"
+	msg := sprintf("%s: statement %s is an Allow in a deny-list SCP", [r.address, sid(s, i)])
+}
+
+warn contains msg if {
+	some r in scps
+	not r.change.after.tags.Strategy
+	msg := sprintf("%s: no Strategy tag, skipping deny-list checks", [r.address])
 }
 
 warn contains msg if {
