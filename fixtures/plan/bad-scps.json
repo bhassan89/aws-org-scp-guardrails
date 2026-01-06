@@ -1,0 +1,123 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.9.8",
+  "resource_changes": [
+    {
+      "address": "module.scps.aws_organizations_policy.this[\"deny-leave-org\"]",
+      "module_address": "module.scps",
+      "mode": "managed",
+      "type": "aws_organizations_policy",
+      "name": "this",
+      "index": "deny-leave-org",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "content": "{\"Statement\":[{\"Action\":[\"organizations:LeaveOrganization\"],\"Effect\":\"Deny\",\"Resource\":\"*\",\"Sid\":\"DenyLeaveOrganization\"}],\"Version\":\"2012-10-17\"}",
+          "description": "Deny member accounts leaving the organization.",
+          "name": "guardrail-deny-leave-org",
+          "skip_destroy": null,
+          "tags": {
+            "Strategy": "deny-list"
+          },
+          "tags_all": {
+            "Strategy": "deny-list"
+          },
+          "type": "SERVICE_CONTROL_POLICY"
+        },
+        "after_unknown": {
+          "arn": true,
+          "id": true,
+          "tags": {},
+          "tags_all": {}
+        },
+        "before_sensitive": false,
+        "after_sensitive": {
+          "tags": {},
+          "tags_all": {}
+        }
+      }
+    },
+    {
+      "address": "module.scps.aws_organizations_policy.this[\"protect-kms-keys\"]",
+      "module_address": "module.scps",
+      "mode": "managed",
+      "type": "aws_organizations_policy",
+      "name": "this",
+      "index": "protect-kms-keys",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "content": "{\"Statement\":[{\"Action\":[\"kms:DeleteCustomKeyStore\",\"kms:DeleteImportedKeyMaterial\",\"kms:ScheduleKeyDeletion\"],\"Condition\":{\"ArnNotLike\":{\"aws:PrincipalArn\":[\"arn:aws:iam::*:role/OrgBreakGlass\"]}},\"Effect\":\"Deny\",\"Resource\":\"*\",\"Sid\":\"DenyKmsKeyDeletion\"},{\"Sid\":\"AllowKmsAdmin\",\"Effect\":\"Allow\",\"Action\":\"kms:*\",\"Resource\":\"*\"}],\"Version\":\"2012-10-17\"}",
+          "description": "Deny KMS key deletion outside the break-glass role.",
+          "name": "guardrail-protect-kms-keys",
+          "skip_destroy": null,
+          "tags": {
+            "Strategy": "deny-list"
+          },
+          "tags_all": {
+            "Strategy": "deny-list"
+          },
+          "type": "SERVICE_CONTROL_POLICY"
+        },
+        "after_unknown": {
+          "arn": true,
+          "id": true,
+          "tags": {},
+          "tags_all": {}
+        },
+        "before_sensitive": false,
+        "after_sensitive": {
+          "tags": {},
+          "tags_all": {}
+        }
+      }
+    },
+    {
+      "address": "module.scps.aws_organizations_policy.this[\"protect-security-services\"]",
+      "module_address": "module.scps",
+      "mode": "managed",
+      "type": "aws_organizations_policy",
+      "name": "this",
+      "index": "protect-security-services",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "content": "{\"Statement\":[{\"Action\":[\"guardduty:DeleteDetector\",\"guardduty:DeleteMembers\",\"guardduty:DisassociateFromAdministratorAccount\",\"guardduty:DisassociateFromMasterAccount\",\"guardduty:DisassociateMembers\",\"guardduty:StopMonitoringMembers\",\"guardduty:UpdateDetector\",\"guardduty:DeleteThreatIntelSetPlaceholder000\",\"guardduty:DeleteThreatIntelSetPlaceholder001\",\"guardduty:DeleteThreatIntelSetPlaceholder002\",\"guardduty:DeleteThreatIntelSetPlaceholder003\",\"guardduty:DeleteThreatIntelSetPlaceholder004\",\"guardduty:DeleteThreatIntelSetPlaceholder005\",\"guardduty:DeleteThreatIntelSetPlaceholder006\",\"guardduty:DeleteThreatIntelSetPlaceholder007\",\"guardduty:DeleteThreatIntelSetPlaceholder008\",\"guardduty:DeleteThreatIntelSetPlaceholder009\",\"guardduty:DeleteThreatIntelSetPlaceholder010\",\"guardduty:DeleteThreatIntelSetPlaceholder011\",\"guardduty:DeleteThreatIntelSetPlaceholder012\",\"guardduty:DeleteThreatIntelSetPlaceholder013\",\"guardduty:DeleteThreatIntelSetPlaceholder014\",\"guardduty:DeleteThreatIntelSetPlaceholder015\",\"guardduty:DeleteThreatIntelSetPlaceholder016\",\"guardduty:DeleteThreatIntelSetPlaceholder017\",\"guardduty:DeleteThreatIntelSetPlaceholder018\",\"guardduty:DeleteThreatIntelSetPlaceholder019\",\"guardduty:DeleteThreatIntelSetPlaceholder020\",\"guardduty:DeleteThreatIntelSetPlaceholder021\",\"guardduty:DeleteThreatIntelSetPlaceholder022\",\"guardduty:DeleteThreatIntelSetPlaceholder023\",\"guardduty:DeleteThreatIntelSetPlaceholder024\",\"guardduty:DeleteThreatIntelSetPlaceholder025\",\"guardduty:DeleteThreatIntelSetPlaceholder026\",\"guardduty:DeleteThreatIntelSetPlaceholder027\",\"guardduty:DeleteThreatIntelSetPlaceholder028\",\"guardduty:DeleteThreatIntelSetPlaceholder029\",\"guardduty:DeleteThreatIntelSetPlaceholder030\",\"guardduty:DeleteThreatIntelSetPlaceholder031\",\"guardduty:DeleteThreatIntelSetPlaceholder032\",\"guardduty:DeleteThreatIntelSetPlaceholder033\",\"guardduty:DeleteThreatIntelSetPlaceholder034\",\"guardduty:DeleteThreatIntelSetPlaceholder035\",\"guardduty:DeleteThreatIntelSetPlaceholder036\",\"guardduty:DeleteThreatIntelSetPlaceholder037\",\"guardduty:DeleteThreatIntelSetPlaceholder038\",\"guardduty:DeleteThreatIntelSetPlaceholder039\",\"guardduty:DeleteThreatIntelSetPlaceholder040\",\"guardduty:DeleteThreatIntelSetPlaceholder041\",\"guardduty:DeleteThreatIntelSetPlaceholder042\",\"guardduty:DeleteThreatIntelSetPlaceholder043\",\"guardduty:DeleteThreatIntelSetPlaceholder044\",\"guardduty:DeleteThreatIntelSetPlaceholder045\",\"guardduty:DeleteThreatIntelSetPlaceholder046\",\"guardduty:DeleteThreatIntelSetPlaceholder047\",\"guardduty:DeleteThreatIntelSetPlaceholder048\",\"guardduty:DeleteThreatIntelSetPlaceholder049\",\"guardduty:DeleteThreatIntelSetPlaceholder050\",\"guardduty:DeleteThreatIntelSetPlaceholder051\",\"guardduty:DeleteThreatIntelSetPlaceholder052\",\"guardduty:DeleteThreatIntelSetPlaceholder053\",\"guardduty:DeleteThreatIntelSetPlaceholder054\",\"guardduty:DeleteThreatIntelSetPlaceholder055\",\"guardduty:DeleteThreatIntelSetPlaceholder056\",\"guardduty:DeleteThreatIntelSetPlaceholder057\",\"guardduty:DeleteThreatIntelSetPlaceholder058\",\"guardduty:DeleteThreatIntelSetPlaceholder059\",\"guardduty:DeleteThreatIntelSetPlaceholder060\",\"guardduty:DeleteThreatIntelSetPlaceholder061\",\"guardduty:DeleteThreatIntelSetPlaceholder062\",\"guardduty:DeleteThreatIntelSetPlaceholder063\",\"guardduty:DeleteThreatIntelSetPlaceholder064\",\"guardduty:DeleteThreatIntelSetPlaceholder065\",\"guardduty:DeleteThreatIntelSetPlaceholder066\",\"guardduty:DeleteThreatIntelSetPlaceholder067\",\"guardduty:DeleteThreatIntelSetPlaceholder068\",\"guardduty:DeleteThreatIntelSetPlaceholder069\",\"guardduty:DeleteThreatIntelSetPlaceholder070\",\"guardduty:DeleteThreatIntelSetPlaceholder071\",\"guardduty:DeleteThreatIntelSetPlaceholder072\",\"guardduty:DeleteThreatIntelSetPlaceholder073\",\"guardduty:DeleteThreatIntelSetPlaceholder074\",\"guardduty:DeleteThreatIntelSetPlaceholder075\",\"guardduty:DeleteThreatIntelSetPlaceholder076\",\"guardduty:DeleteThreatIntelSetPlaceholder077\",\"guardduty:DeleteThreatIntelSetPlaceholder078\",\"guardduty:DeleteThreatIntelSetPlaceholder079\",\"guardduty:DeleteThreatIntelSetPlaceholder080\",\"guardduty:DeleteThreatIntelSetPlaceholder081\",\"guardduty:DeleteThreatIntelSetPlaceholder082\",\"guardduty:DeleteThreatIntelSetPlaceholder083\",\"guardduty:DeleteThreatIntelSetPlaceholder084\",\"guardduty:DeleteThreatIntelSetPlaceholder085\",\"guardduty:DeleteThreatIntelSetPlaceholder086\",\"guardduty:DeleteThreatIntelSetPlaceholder087\",\"guardduty:DeleteThreatIntelSetPlaceholder088\",\"guardduty:DeleteThreatIntelSetPlaceholder089\",\"guardduty:DeleteThreatIntelSetPlaceholder090\",\"guardduty:DeleteThreatIntelSetPlaceholder091\",\"guardduty:DeleteThreatIntelSetPlaceholder092\",\"guardduty:DeleteThreatIntelSetPlaceholder093\",\"guardduty:DeleteThreatIntelSetPlaceholder094\",\"guardduty:DeleteThreatIntelSetPlaceholder095\",\"guardduty:DeleteThreatIntelSetPlaceholder096\",\"guardduty:DeleteThreatIntelSetPlaceholder097\",\"guardduty:DeleteThreatIntelSetPlaceholder098\",\"guardduty:DeleteThreatIntelSetPlaceholder099\"],\"Condition\":{\"ArnNotLike\":{\"aws:PrincipalArn\":[\"arn:aws:iam::*:role/OrgBreakGlass\"]}},\"Effect\":\"Deny\",\"Resource\":\"*\",\"Sid\":\"DenyGuardDutyDisable\"},{\"Action\":[\"config:DeleteConfigurationRecorder\",\"config:DeleteDeliveryChannel\",\"config:DeleteRetentionConfiguration\",\"config:PutConfigurationRecorder\",\"config:StopConfigurationRecorder\"],\"Condition\":{\"ArnNotLike\":{\"aws:PrincipalArn\":[\"arn:aws:iam::*:role/OrgBreakGlass\"]}},\"Effect\":\"Deny\",\"Resource\":\"*\",\"Sid\":\"DenyConfigDisable\"},{\"Action\":[\"securityhub:BatchDisableStandards\",\"securityhub:DeleteMembers\",\"securityhub:DisableSecurityHub\",\"securityhub:DisassociateFromAdministratorAccount\",\"securityhub:DisassociateFromMasterAccount\",\"securityhub:DisassociateMembers\"],\"Condition\":{\"ArnNotLike\":{\"aws:PrincipalArn\":[\"arn:aws:iam::*:role/OrgBreakGlass\"]}},\"Effect\":\"Deny\",\"Resource\":\"*\",\"Sid\":\"DenySecurityHubDisable\"}],\"Version\":\"2012-10-17\"}",
+          "description": "Deny disabling GuardDuty, AWS Config and Security Hub.",
+          "name": "guardrail-protect-security-services",
+          "skip_destroy": null,
+          "tags": {
+            "Strategy": "deny-list"
+          },
+          "tags_all": {
+            "Strategy": "deny-list"
+          },
+          "type": "SERVICE_CONTROL_POLICY"
+        },
+        "after_unknown": {
+          "arn": true,
+          "id": true,
+          "tags": {},
+          "tags_all": {}
+        },
+        "before_sensitive": false,
+        "after_sensitive": {
+          "tags": {},
+          "tags_all": {}
+        }
+      }
+    }
+  ]
+}
