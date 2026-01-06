@@ -80,3 +80,33 @@ test_unknown_content_warns if {
 	count(scp.deny) == 0 with input as inp
 	scp.warn == {"aws_organizations_policy.u: content unknown at plan time, not checked"} with input as inp
 }
+
+attachment(i, target) := {
+	"address": sprintf("aws_organizations_policy_attachment.a[%d]", [i]),
+	"type": "aws_organizations_policy_attachment",
+	"change": {"actions": ["create"], "after": {"target_id": target}, "after_unknown": {"policy_id": true}},
+}
+
+test_four_attachments_plus_full_access_ok if {
+	inp := {"resource_changes": [attachment(i, "r-abcd") | some i in numbers.range(1, 4)]}
+	count(scp.deny) == 0 with input as inp
+}
+
+test_five_attachments_plus_full_access_fails if {
+	inp := {"resource_changes": [attachment(i, "r-abcd") | some i in numbers.range(1, 5)]}
+	scp.deny == {"r-abcd: 6 SCPs attached (incl. 1 reserved), limit is 5"} with input as inp
+}
+
+test_reserved_slots_override if {
+	inp := {"resource_changes": [attachment(i, "ou-ab12-cdef3456") | some i in numbers.range(1, 5)]}
+	count(scp.deny) == 0 with input as inp with data.guardrails.reserved_slots as 0
+}
+
+test_unknown_targets_ignored if {
+	inp := {"resource_changes": [{
+		"address": "aws_organizations_policy_attachment.a",
+		"type": "aws_organizations_policy_attachment",
+		"change": {"actions": ["create"], "after": {}, "after_unknown": {"target_id": true}},
+	}]}
+	count(scp.deny) == 0 with input as inp
+}
