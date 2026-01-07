@@ -1,0 +1,47 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.9.8",
+  "resource_changes": [
+    {
+      "address": "module.delegated_admin_boundary.aws_iam_policy.this",
+      "module_address": "module.delegated_admin_boundary",
+      "mode": "managed",
+      "type": "aws_iam_policy",
+      "name": "this",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "delay_after_policy_creation_in_ms": null,
+          "description": "Permission boundary for delegated IAM admins.",
+          "name": "DelegatedAdminBoundary",
+          "path": "/delegated/",
+          "policy": "{\"Statement\":[{\"Effect\":\"Allow\",\"NotAction\":[\"iam:*\",\"organizations:*\",\"account:*\"],\"Resource\":\"*\",\"Sid\":\"AllowNonIamServices\"},{\"Action\":[\"iam:Get*\",\"iam:List*\",\"iam:SimulatePrincipalPolicy\"],\"Effect\":\"Allow\",\"Resource\":\"*\",\"Sid\":\"AllowIamRead\"},{\"Action\":[\"iam:CreateRole\",\"iam:CreateUser\",\"iam:PutRolePermissionsBoundary\",\"iam:PutUserPermissionsBoundary\"],\"Effect\":\"Allow\",\"Resource\":\"*\",\"Sid\":\"AllowCreateWithBoundary\"},{\"Action\":[\"iam:AttachRolePolicy\",\"iam:DeleteRole\",\"iam:DeleteRolePolicy\",\"iam:DetachRolePolicy\",\"iam:PassRole\",\"iam:PutRolePolicy\",\"iam:TagRole\",\"iam:UntagRole\",\"iam:UpdateAssumeRolePolicy\",\"iam:UpdateRole\"],\"Effect\":\"Allow\",\"Resource\":\"arn:aws:iam::*:role/delegated/*\",\"Sid\":\"AllowManageDelegatedRoles\"},{\"Action\":[\"iam:CreatePolicyVersion\",\"iam:DeletePolicy\",\"iam:DeletePolicyVersion\",\"iam:SetDefaultPolicyVersion\"],\"Effect\":\"Deny\",\"Resource\":\"arn:aws:iam::*:policy/delegated/DelegatedAdminBoundary\",\"Sid\":\"DenyBoundaryPolicyEdits\"},{\"Action\":[\"iam:*\"],\"Effect\":\"Deny\",\"Resource\":[\"arn:aws:iam::*:role/OrgBreakGlass\",\"arn:aws:iam::*:role/OrganizationAccountAccessRole\"],\"Sid\":\"DenyProtectedRoles\"}],\"Version\":\"2012-10-17\"}",
+          "tags": {
+            "Purpose": "permission-boundary"
+          },
+          "tags_all": {
+            "Purpose": "permission-boundary"
+          }
+        },
+        "after_unknown": {
+          "arn": true,
+          "attachment_count": true,
+          "id": true,
+          "name_prefix": true,
+          "policy_id": true,
+          "tags": {},
+          "tags_all": {}
+        },
+        "before_sensitive": false,
+        "after_sensitive": {
+          "tags": {},
+          "tags_all": {}
+        }
+      }
+    }
+  ]
+}
