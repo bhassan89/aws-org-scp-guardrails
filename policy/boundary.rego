@@ -2,6 +2,8 @@ package boundary
 
 import rego.v1
 
+import data.lib.iam
+
 boundaries contains r if {
 	some r in input.resource_changes
 	r.type == "aws_iam_policy"
@@ -11,27 +13,13 @@ boundaries contains r if {
 
 doc(r) := json.unmarshal(r.change.after.policy)
 
-statements(d) := d.Statement if is_array(d.Statement)
-
-statements(d) := [d.Statement] if is_object(d.Statement)
-
-as_array(x) := x if is_array(x)
-
-as_array(x) := [x] if is_string(x)
-
-# Does any action pattern in the statement cover action a? IAM actions are case-insensitive.
-covers(stmt, a) if {
-	some p in as_array(stmt.Action)
-	glob.match(lower(p), [], lower(a))
-}
-
 # Only a deny on every resource counts. A deny on a few protected role ARNs with iam:*
 # used to satisfy this check.
 denied(d, a) if {
-	some s in statements(d)
+	some s in iam.statements(d)
 	s.Effect == "Deny"
-	covers(s, a)
-	"*" in as_array(s.Resource)
+	iam.covers(s, a)
+	"*" in iam.as_array(s.Resource)
 	not s.Condition
 }
 
@@ -58,10 +46,10 @@ requires_boundary(stmt) if {
 # Without the condition a delegated admin can create a role with no boundary and escape it.
 deny contains msg if {
 	some r in boundaries
-	some s in statements(doc(r))
+	some s in iam.statements(doc(r))
 	s.Effect == "Allow"
 	some a in creates_principals
-	covers(s, a)
+	iam.covers(s, a)
 	not requires_boundary(s)
 	msg := sprintf("%s: %s allowed without an iam:PermissionsBoundary condition", [r.address, a])
 }
@@ -69,11 +57,11 @@ deny contains msg if {
 # NotAction Allow that still lets iam:* through.
 deny contains msg if {
 	some r in boundaries
-	some s in statements(doc(r))
+	some s in iam.statements(doc(r))
 	s.Effect == "Allow"
 	s.NotAction
 	not iam_excluded(s)
 	msg := sprintf("%s: Allow with NotAction does not exclude iam:*", [r.address])
 }
 
-iam_excluded(s) if "iam:*" in as_array(s.NotAction)
+iam_excluded(s) if "iam:*" in iam.as_array(s.NotAction)
