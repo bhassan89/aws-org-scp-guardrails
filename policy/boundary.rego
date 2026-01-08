@@ -25,10 +25,14 @@ covers(stmt, a) if {
 	glob.match(lower(p), [], lower(a))
 }
 
+# Only a deny on every resource counts. A deny on a few protected role ARNs with iam:*
+# used to satisfy this check.
 denied(d, a) if {
 	some s in statements(d)
 	s.Effect == "Deny"
 	covers(s, a)
+	"*" in as_array(s.Resource)
+	not s.Condition
 }
 
 must_deny := [

@@ -62,3 +62,8 @@ test_untagged_policy_ignored if {
 	}]}
 	count(boundary.deny) == 0 with input as inp
 }
+
+test_resource_scoped_deny_does_not_count if {
+	scoped := {"Effect": "Deny", "Action": "iam:*", "Resource": ["arn:aws:iam::*:role/OrgBreakGlass"]}
+	count(boundary.deny) == 2 with input as plan([scoped, create_with_boundary])
+}
