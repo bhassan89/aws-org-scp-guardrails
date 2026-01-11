@@ -9,7 +9,9 @@ modules/ou-structure   OUs under the org root (Security, Infrastructure, Workloa
 modules/scp            the SCPs
 modules/permission-boundary
                        IAM permission boundary for delegated admins in member accounts
-examples/org           wires the two together
+examples/org           wires the modules together
+policy/                Rego checks run against `terraform show -json` output
+fixtures/plan/         plan JSON used by the checks (example-org.json is a real plan of examples/org)
 ```
 
 ## Usage
@@ -48,3 +50,41 @@ Skip a policy with `disabled_policies`. Attach with `attachments = { <key> = [ta
 `modules/permission-boundary` creates a managed policy meant to be set as the boundary on delegated admin roles.
 Holders can use any non-IAM service, read IAM, and create roles or users only if the new principal carries the same boundary.
 They cannot remove boundaries, edit the boundary policy, or touch the break-glass and `OrganizationAccountAccessRole` roles.
+
+## Plan checks
+
+`policy/` holds Conftest/OPA rules that run on plan JSON, so a bad SCP fails in CI before it reaches the org.
+
+SCPs (`package scp`):
+
+- every Deny statement exempts a break-glass principal via `ArnNotLike`/`ArnNotEquals` on `aws:PrincipalArn`
+- rendered content is at most 5120 characters
+- SCPs tagged `Strategy = deny-list` contain no Allow statements
+- no more than 5 SCPs per target, counting one slot for FullAWSAccess
+
+Permission boundaries (`package boundary`, `aws_iam_policy` tagged `Purpose = permission-boundary`):
+
+- deny `iam:DeleteRolePermissionsBoundary` and `iam:DeleteUserPermissionsBoundary` on `*`
+- any Allow covering `iam:CreateRole`/`iam:CreateUser` has an `iam:PermissionsBoundary` condition
+- an Allow with `NotAction` excludes `iam:*`
+
+```sh
+terraform -chdir=examples/org plan -out=tfplan
+terraform -chdir=examples/org show -json tfplan > plan.json
+conftest test --all-namespaces -p policy plan.json
+```
+
+Override the break-glass list or reserved slots with a data file:
+
+```sh
+conftest test --all-namespaces -p policy --data guardrails.yaml plan.json
+```
+
+```yaml
+guardrails:
+  break_glass_principals:
+    - arn:aws:iam::*:role/Emergency
+  reserved_slots: 1
+```
+
+`scripts/plan-fixture.sh` regenerates `fixtures/plan/example-org.json` without AWS credentials. `bad-*.json` fixtures must fail; `scripts/check-fixtures.sh` enforces that.
