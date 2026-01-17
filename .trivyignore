@@ -1,0 +1,4 @@
+# PassRole is intentional in the delegated admin boundary: it is scoped to roles under the
+# delegated path, and those roles carry the same boundary.
+AVD-AWS-0342
+AWS-0342

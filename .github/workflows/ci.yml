@@ -37,3 +37,12 @@ jobs:
       - run: opa check --strict policy
       - run: opa test policy -v
       - run: scripts/check-fixtures.sh
+
+  trivy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: trivy config
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src aquasec/trivy:0.68.2 \
+            config --exit-code 1 --skip-dirs fixtures --ignorefile .trivyignore .
