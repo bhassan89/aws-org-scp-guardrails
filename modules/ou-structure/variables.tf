@@ -21,11 +21,6 @@ variable "child_ous" {
     Prod    = "Workloads"
     NonProd = "Workloads"
   }
-
-  validation {
-    condition     = length(setintersection(keys(var.child_ous), ["Security", "Infrastructure", "Workloads", "Sandbox", "Suspended"])) == 0
-    error_message = "Child OU names must not reuse the default top-level names."
-  }
 }
 
 variable "tags" {
