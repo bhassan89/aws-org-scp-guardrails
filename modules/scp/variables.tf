@@ -37,14 +37,28 @@ variable "global_service_actions" {
   description = "Actions exempt from the region deny. Global services sign requests in us-east-1, so they need this if us-east-1 is denied."
   type        = list(string)
   default = [
+    "account:*",
+    "budgets:*",
+    "ce:*",
     "cloudfront:*",
+    "cur:*",
+    "globalaccelerator:*",
+    "health:*",
     "iam:*",
+    "kms:*",
     "organizations:*",
+    "pricing:*",
     "route53:*",
     "route53domains:*",
+    "s3:GetAccountPublic*",
+    "s3:ListAllMyBuckets",
+    "s3:PutAccountPublic*",
+    "shield:*",
     "sts:*",
     "support:*",
+    "trustedadvisor:*",
     "waf:*",
+    "wafv2:*",
   ]
 }
 
