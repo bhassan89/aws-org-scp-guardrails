@@ -110,3 +110,24 @@ test_unknown_targets_ignored if {
 	}]}
 	count(scp.deny) == 0 with input as inp
 }
+
+region_stmt(not_action) := {
+	"Sid": "R",
+	"Effect": "Deny",
+	"NotAction": not_action,
+	"Resource": "*",
+	"Condition": object.union(bg, {"StringEquals": {"aws:RequestedRegion": ["us-east-1"]}}),
+}
+
+test_region_statement_with_exemptions if {
+	count(scp.deny) == 0 with input as scp_plan([region_stmt(["iam:*", "organizations:*", "sts:*", "support:*", "route53:*"])])
+}
+
+test_region_statement_missing_sts if {
+	scp.deny == {"aws_organizations_policy.t: region statement R does not exempt sts:*"} with input as scp_plan([region_stmt(["iam:*", "organizations:*", "support:*"])])
+}
+
+test_region_statement_with_action_instead_of_notaction if {
+	s := object.remove(region_stmt([]), ["NotAction"])
+	count(scp.deny) == 4 with input as scp_plan([object.union(s, {"Action": "ec2:*"})])
+}

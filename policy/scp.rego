@@ -13,6 +13,12 @@ default reserved_slots := 1
 
 reserved_slots := data.guardrails.reserved_slots
 
+# Region deny statements must leave these alone or IAM/STS/Organizations break whenever
+# their signing region is on the deny list.
+default region_exempt_required := ["iam:*", "organizations:*", "sts:*", "support:*"]
+
+region_exempt_required := data.guardrails.region_exempt_required
+
 default break_glass_principals := ["arn:aws:iam::*:role/OrgBreakGlass"]
 
 break_glass_principals := data.guardrails.break_glass_principals
@@ -84,4 +90,20 @@ deny contains msg if {
 	n := count(attached(t)) + reserved_slots
 	n > max_attached_per_target
 	msg := sprintf("%s: %d SCPs attached (incl. %d reserved), limit is %d", [t, n, reserved_slots, max_attached_per_target])
+}
+
+region_statement(s) if {
+	some _, cond in s.Condition
+	some key, _ in cond
+	lower(key) == "aws:requestedregion"
+}
+
+deny contains msg if {
+	some r in scps
+	some i, s in iam.statements(doc(r))
+	s.Effect == "Deny"
+	region_statement(s)
+	some a in region_exempt_required
+	not a in iam.as_array(object.get(s, "NotAction", []))
+	msg := sprintf("%s: region statement %s does not exempt %s", [r.address, iam.sid(s, i), a])
 }
