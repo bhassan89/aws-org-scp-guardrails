@@ -45,7 +45,6 @@ variable "global_service_actions" {
     "globalaccelerator:*",
     "health:*",
     "iam:*",
-    "kms:*",
     "organizations:*",
     "pricing:*",
     "route53:*",

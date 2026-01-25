@@ -46,7 +46,7 @@
           "protect-cloudtrail": 303,
           "protect-kms-keys": 280,
           "protect-security-services": 1152,
-          "region-deny": 390,
+          "region-deny": 582,
           "require-imdsv2": 496,
           "s3-require-kms": 300
         }
@@ -328,7 +328,7 @@
               "provider_name": "registry.terraform.io/hashicorp/aws",
               "schema_version": 0,
               "values": {
-                "content": "{\"Statement\":[{\"Condition\":{\"ArnNotLike\":{\"aws:PrincipalArn\":[\"arn:aws:iam::*:role/OrgBreakGlass\"]},\"StringEquals\":{\"aws:RequestedRegion\":[\"af-south-1\",\"ap-east-1\",\"me-central-1\",\"sa-east-1\"]}},\"Effect\":\"Deny\",\"NotAction\":[\"cloudfront:*\",\"iam:*\",\"organizations:*\",\"route53:*\",\"route53domains:*\",\"sts:*\",\"support:*\",\"waf:*\"],\"Resource\":\"*\",\"Sid\":\"DenyListedRegions\"}],\"Version\":\"2012-10-17\"}",
+                "content": "{\"Statement\":[{\"Condition\":{\"ArnNotLike\":{\"aws:PrincipalArn\":[\"arn:aws:iam::*:role/OrgBreakGlass\"]},\"StringEquals\":{\"aws:RequestedRegion\":[\"af-south-1\",\"ap-east-1\",\"me-central-1\",\"sa-east-1\"]}},\"Effect\":\"Deny\",\"NotAction\":[\"account:*\",\"budgets:*\",\"ce:*\",\"cloudfront:*\",\"cur:*\",\"globalaccelerator:*\",\"health:*\",\"iam:*\",\"organizations:*\",\"pricing:*\",\"route53:*\",\"route53domains:*\",\"s3:GetAccountPublic*\",\"s3:ListAllMyBuckets\",\"s3:PutAccountPublic*\",\"shield:*\",\"sts:*\",\"support:*\",\"trustedadvisor:*\",\"waf:*\",\"wafv2:*\"],\"Resource\":\"*\",\"Sid\":\"DenyListedRegions\"}],\"Version\":\"2012-10-17\"}",
                 "description": "Deny API calls in regions on the deny list, except global services.",
                 "name": "guardrail-region-deny",
                 "skip_destroy": null,
@@ -953,7 +953,7 @@
         ],
         "before": null,
         "after": {
-          "content": "{\"Statement\":[{\"Condition\":{\"ArnNotLike\":{\"aws:PrincipalArn\":[\"arn:aws:iam::*:role/OrgBreakGlass\"]},\"StringEquals\":{\"aws:RequestedRegion\":[\"af-south-1\",\"ap-east-1\",\"me-central-1\",\"sa-east-1\"]}},\"Effect\":\"Deny\",\"NotAction\":[\"cloudfront:*\",\"iam:*\",\"organizations:*\",\"route53:*\",\"route53domains:*\",\"sts:*\",\"support:*\",\"waf:*\"],\"Resource\":\"*\",\"Sid\":\"DenyListedRegions\"}],\"Version\":\"2012-10-17\"}",
+          "content": "{\"Statement\":[{\"Condition\":{\"ArnNotLike\":{\"aws:PrincipalArn\":[\"arn:aws:iam::*:role/OrgBreakGlass\"]},\"StringEquals\":{\"aws:RequestedRegion\":[\"af-south-1\",\"ap-east-1\",\"me-central-1\",\"sa-east-1\"]}},\"Effect\":\"Deny\",\"NotAction\":[\"account:*\",\"budgets:*\",\"ce:*\",\"cloudfront:*\",\"cur:*\",\"globalaccelerator:*\",\"health:*\",\"iam:*\",\"organizations:*\",\"pricing:*\",\"route53:*\",\"route53domains:*\",\"s3:GetAccountPublic*\",\"s3:ListAllMyBuckets\",\"s3:PutAccountPublic*\",\"shield:*\",\"sts:*\",\"support:*\",\"trustedadvisor:*\",\"waf:*\",\"wafv2:*\"],\"Resource\":\"*\",\"Sid\":\"DenyListedRegions\"}],\"Version\":\"2012-10-17\"}",
           "description": "Deny API calls in regions on the deny list, except global services.",
           "name": "guardrail-region-deny",
           "skip_destroy": null,
@@ -1320,7 +1320,7 @@
         "protect-cloudtrail": 303,
         "protect-kms-keys": 280,
         "protect-security-services": 1152,
-        "region-deny": 390,
+        "region-deny": 582,
         "require-imdsv2": 496,
         "s3-require-kms": 300
       },
@@ -1341,7 +1341,7 @@
             "protect-cloudtrail": 303,
             "protect-kms-keys": 280,
             "protect-security-services": 1152,
-            "region-deny": 390,
+            "region-deny": 582,
             "require-imdsv2": 496,
             "s3-require-kms": 300
           },
@@ -1752,14 +1752,27 @@
               },
               "global_service_actions": {
                 "default": [
+                  "account:*",
+                  "budgets:*",
+                  "ce:*",
                   "cloudfront:*",
+                  "cur:*",
+                  "globalaccelerator:*",
+                  "health:*",
                   "iam:*",
                   "organizations:*",
+                  "pricing:*",
                   "route53:*",
                   "route53domains:*",
+                  "s3:GetAccountPublic*",
+                  "s3:ListAllMyBuckets",
+                  "s3:PutAccountPublic*",
+                  "shield:*",
                   "sts:*",
                   "support:*",
-                  "waf:*"
+                  "trustedadvisor:*",
+                  "waf:*",
+                  "wafv2:*"
                 ],
                 "description": "Actions exempt from the region deny. Global services sign requests in us-east-1, so they need this if us-east-1 is denied."
               },
@@ -1799,10 +1812,6 @@
   },
   "relevant_attributes": [
     {
-      "resource": "module.ous.aws_organizations_organizational_unit.child",
-      "attribute": []
-    },
-    {
       "resource": "module.ous.aws_organizations_organizational_unit.top",
       "attribute": []
     },
@@ -1815,6 +1824,10 @@
       "attribute": [
         "arn"
       ]
+    },
+    {
+      "resource": "module.ous.aws_organizations_organizational_unit.child",
+      "attribute": []
     }
   ],
   "checks": [
@@ -1831,24 +1844,6 @@
           "address": {
             "module": "module.delegated_admin_boundary",
             "to_display": "module.delegated_admin_boundary.var.path"
-          },
-          "status": "pass"
-        }
-      ]
-    },
-    {
-      "address": {
-        "kind": "var",
-        "module": "module.ous",
-        "name": "child_ous",
-        "to_display": "module.ous.var.child_ous"
-      },
-      "status": "pass",
-      "instances": [
-        {
-          "address": {
-            "module": "module.ous",
-            "to_display": "module.ous.var.child_ous"
           },
           "status": "pass"
         }
@@ -1891,7 +1886,7 @@
       ]
     }
   ],
-  "timestamp": "2026-01-03T15:21:44Z",
+  "timestamp": "2026-01-25T12:39:12Z",
   "applyable": true,
   "complete": true,
   "errored": false
