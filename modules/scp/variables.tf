@@ -72,3 +72,14 @@ variable "attachments" {
   type        = map(list(string))
   default     = {}
 }
+
+variable "imds_max_hop_limit" {
+  description = "Highest IMDS PUT response hop limit allowed on RunInstances."
+  type        = number
+  default     = 2
+
+  validation {
+    condition     = var.imds_max_hop_limit >= 1 && var.imds_max_hop_limit <= 64
+    error_message = "imds_max_hop_limit must be between 1 and 64."
+  }
+}

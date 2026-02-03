@@ -101,6 +101,18 @@ locals {
           })
         },
         {
+          # Hop limit 2 is what containers on EC2 need; anything higher lets the token cross more network hops.
+          Sid      = "DenyHighImdsHopLimit"
+          Effect   = "Deny"
+          Action   = ["ec2:RunInstances"]
+          Resource = "arn:aws:ec2:*:*:instance/*"
+          Condition = merge(local.break_glass, {
+            NumericGreaterThan = {
+              "ec2:MetadataHttpPutResponseHopLimit" = tostring(var.imds_max_hop_limit)
+            }
+          })
+        },
+        {
           Sid       = "DenyImdsDowngrade"
           Effect    = "Deny"
           Action    = ["ec2:ModifyInstanceMetadataOptions"]

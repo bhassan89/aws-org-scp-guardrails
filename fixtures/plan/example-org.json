@@ -47,7 +47,7 @@
           "protect-kms-keys": 280,
           "protect-security-services": 1152,
           "region-deny": 582,
-          "require-imdsv2": 496,
+          "require-imdsv2": 764,
           "s3-require-kms": 300
         }
       }
@@ -354,7 +354,7 @@
               "provider_name": "registry.terraform.io/hashicorp/aws",
               "schema_version": 0,
               "values": {
-                "content": "{\"Statement\":[{\"Action\":[\"ec2:RunInstances\"],\"Condition\":{\"ArnNotLike\":{\"aws:PrincipalArn\":[\"arn:aws:iam::*:role/OrgBreakGlass\"]},\"StringNotEquals\":{\"ec2:MetadataHttpTokens\":\"required\"}},\"Effect\":\"Deny\",\"Resource\":\"arn:aws:ec2:*:*:instance/*\",\"Sid\":\"RequireImdsV2OnRunInstances\"},{\"Action\":[\"ec2:ModifyInstanceMetadataOptions\"],\"Condition\":{\"ArnNotLike\":{\"aws:PrincipalArn\":[\"arn:aws:iam::*:role/OrgBreakGlass\"]}},\"Effect\":\"Deny\",\"Resource\":\"*\",\"Sid\":\"DenyImdsDowngrade\"}],\"Version\":\"2012-10-17\"}",
+                "content": "{\"Statement\":[{\"Action\":[\"ec2:RunInstances\"],\"Condition\":{\"ArnNotLike\":{\"aws:PrincipalArn\":[\"arn:aws:iam::*:role/OrgBreakGlass\"]},\"StringNotEquals\":{\"ec2:MetadataHttpTokens\":\"required\"}},\"Effect\":\"Deny\",\"Resource\":\"arn:aws:ec2:*:*:instance/*\",\"Sid\":\"RequireImdsV2OnRunInstances\"},{\"Action\":[\"ec2:RunInstances\"],\"Condition\":{\"ArnNotLike\":{\"aws:PrincipalArn\":[\"arn:aws:iam::*:role/OrgBreakGlass\"]},\"NumericGreaterThan\":{\"ec2:MetadataHttpPutResponseHopLimit\":\"2\"}},\"Effect\":\"Deny\",\"Resource\":\"arn:aws:ec2:*:*:instance/*\",\"Sid\":\"DenyHighImdsHopLimit\"},{\"Action\":[\"ec2:ModifyInstanceMetadataOptions\"],\"Condition\":{\"ArnNotLike\":{\"aws:PrincipalArn\":[\"arn:aws:iam::*:role/OrgBreakGlass\"]}},\"Effect\":\"Deny\",\"Resource\":\"*\",\"Sid\":\"DenyImdsDowngrade\"}],\"Version\":\"2012-10-17\"}",
                 "description": "Require IMDSv2 on new instances and block downgrading it.",
                 "name": "guardrail-require-imdsv2",
                 "skip_destroy": null,
@@ -992,7 +992,7 @@
         ],
         "before": null,
         "after": {
-          "content": "{\"Statement\":[{\"Action\":[\"ec2:RunInstances\"],\"Condition\":{\"ArnNotLike\":{\"aws:PrincipalArn\":[\"arn:aws:iam::*:role/OrgBreakGlass\"]},\"StringNotEquals\":{\"ec2:MetadataHttpTokens\":\"required\"}},\"Effect\":\"Deny\",\"Resource\":\"arn:aws:ec2:*:*:instance/*\",\"Sid\":\"RequireImdsV2OnRunInstances\"},{\"Action\":[\"ec2:ModifyInstanceMetadataOptions\"],\"Condition\":{\"ArnNotLike\":{\"aws:PrincipalArn\":[\"arn:aws:iam::*:role/OrgBreakGlass\"]}},\"Effect\":\"Deny\",\"Resource\":\"*\",\"Sid\":\"DenyImdsDowngrade\"}],\"Version\":\"2012-10-17\"}",
+          "content": "{\"Statement\":[{\"Action\":[\"ec2:RunInstances\"],\"Condition\":{\"ArnNotLike\":{\"aws:PrincipalArn\":[\"arn:aws:iam::*:role/OrgBreakGlass\"]},\"StringNotEquals\":{\"ec2:MetadataHttpTokens\":\"required\"}},\"Effect\":\"Deny\",\"Resource\":\"arn:aws:ec2:*:*:instance/*\",\"Sid\":\"RequireImdsV2OnRunInstances\"},{\"Action\":[\"ec2:RunInstances\"],\"Condition\":{\"ArnNotLike\":{\"aws:PrincipalArn\":[\"arn:aws:iam::*:role/OrgBreakGlass\"]},\"NumericGreaterThan\":{\"ec2:MetadataHttpPutResponseHopLimit\":\"2\"}},\"Effect\":\"Deny\",\"Resource\":\"arn:aws:ec2:*:*:instance/*\",\"Sid\":\"DenyHighImdsHopLimit\"},{\"Action\":[\"ec2:ModifyInstanceMetadataOptions\"],\"Condition\":{\"ArnNotLike\":{\"aws:PrincipalArn\":[\"arn:aws:iam::*:role/OrgBreakGlass\"]}},\"Effect\":\"Deny\",\"Resource\":\"*\",\"Sid\":\"DenyImdsDowngrade\"}],\"Version\":\"2012-10-17\"}",
           "description": "Require IMDSv2 on new instances and block downgrading it.",
           "name": "guardrail-require-imdsv2",
           "skip_destroy": null,
@@ -1321,7 +1321,7 @@
         "protect-kms-keys": 280,
         "protect-security-services": 1152,
         "region-deny": 582,
-        "require-imdsv2": 496,
+        "require-imdsv2": 764,
         "s3-require-kms": 300
       },
       "after_unknown": false,
@@ -1342,7 +1342,7 @@
             "protect-kms-keys": 280,
             "protect-security-services": 1152,
             "region-deny": 582,
-            "require-imdsv2": 496,
+            "require-imdsv2": 764,
             "s3-require-kms": 300
           },
           "type": [
@@ -1776,6 +1776,10 @@
                 ],
                 "description": "Actions exempt from the region deny. Global services sign requests in us-east-1, so they need this if us-east-1 is denied."
               },
+              "imds_max_hop_limit": {
+                "default": 2,
+                "description": "Highest IMDS PUT response hop limit allowed on RunInstances."
+              },
               "name_prefix": {
                 "default": "guardrail",
                 "description": "Prefix for SCP names."
@@ -1812,10 +1816,6 @@
   },
   "relevant_attributes": [
     {
-      "resource": "module.ous.aws_organizations_organizational_unit.top",
-      "attribute": []
-    },
-    {
       "resource": "module.scps.aws_organizations_policy.this",
       "attribute": []
     },
@@ -1827,6 +1827,10 @@
     },
     {
       "resource": "module.ous.aws_organizations_organizational_unit.child",
+      "attribute": []
+    },
+    {
+      "resource": "module.ous.aws_organizations_organizational_unit.top",
       "attribute": []
     }
   ],
@@ -1884,9 +1888,27 @@
           "status": "pass"
         }
       ]
+    },
+    {
+      "address": {
+        "kind": "var",
+        "module": "module.scps",
+        "name": "imds_max_hop_limit",
+        "to_display": "module.scps.var.imds_max_hop_limit"
+      },
+      "status": "pass",
+      "instances": [
+        {
+          "address": {
+            "module": "module.scps",
+            "to_display": "module.scps.var.imds_max_hop_limit"
+          },
+          "status": "pass"
+        }
+      ]
     }
   ],
-  "timestamp": "2026-01-25T12:39:12Z",
+  "timestamp": "2026-02-03T20:38:51Z",
   "applyable": true,
   "complete": true,
   "errored": false
