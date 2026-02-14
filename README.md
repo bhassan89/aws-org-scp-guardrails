@@ -1,6 +1,19 @@
 # aws-org-scp-guardrails
 
-Terraform modules for a baseline set of AWS Organizations service control policies (SCPs).
+Terraform modules for a baseline set of AWS Organizations service control policies (SCPs), a permission boundary for delegated admins, and Rego checks that run on the plan before anything is applied.
+
+## Threat model
+
+Assumes an attacker (or a careless admin) with admin-level IAM in a member account. The SCPs stop them from:
+
+- covering tracks: stopping CloudTrail, turning off GuardDuty, Config or Security Hub
+- leaving the org to get out from under the SCPs
+- destroying data by scheduling KMS key deletion
+- stealing instance credentials through IMDSv1 or a high hop limit
+- writing S3 objects with a non-KMS encryption choice
+- working in regions nobody monitors
+
+SCPs do not apply to the management account, so none of this protects it. Keep workloads out of it.
 
 ## Layout
 
@@ -88,3 +101,19 @@ guardrails:
 ```
 
 `scripts/plan-fixture.sh` regenerates `fixtures/plan/example-org.json` without AWS credentials. `bad-*.json` fixtures must fail; `scripts/check-fixtures.sh` enforces that.
+
+## Trade-offs
+
+- Deny-list SCPs with FullAWSAccess left attached, not an allow-list. Easier to reason about and a new AWS service is not blocked by default. The cost is that new dangerous actions are allowed until someone adds them.
+- One break-glass condition on every statement. An SCP that misfires can be undone without the management account root user. The break-glass role is then the thing to protect: restrict its trust policy and alert on `AssumeRole` for it.
+- `s3-require-kms` uses `StringNotEqualsIfExists`. Requests without the SSE header are allowed and get the bucket default. Set `s3_require_sse_header = true` to require the header, but many SDK clients and AWS services (e.g. ALB access logs) do not send it.
+- Region deny is a deny list, so global services only matter if their signing region (us-east-1) is on it. The exemption list is kept anyway so the module is safe if someone adds us-east-1.
+- The plan checks read `resource_changes`, so they see what Terraform will send, not what is already in AWS. Drift from console changes is not caught.
+
+## Limitations
+
+- SCP content that is unknown at plan time is skipped with a warning.
+- The per-target count only sees targets known at plan time. OUs created in the same plan have unknown IDs and are not counted.
+- Condition matching in the boundary checks is by key name only; it does not check the value points at the right policy.
+- `ec2:MetadataHttpTokens` is only checked on RunInstances. Launch templates that set IMDSv1 fail at launch, not at template creation, which is confusing the first time.
+- Org-wide data perimeter (aws:ResourceOrgID, VPC endpoint policies) is out of scope.
