@@ -106,7 +106,7 @@ guardrails:
 
 - Deny-list SCPs with FullAWSAccess left attached, not an allow-list. Easier to reason about and a new AWS service is not blocked by default. The cost is that new dangerous actions are allowed until someone adds them.
 - One break-glass condition on every statement. An SCP that misfires can be undone without the management account root user. The break-glass role is then the thing to protect: restrict its trust policy and alert on `AssumeRole` for it.
-- `s3-require-kms` uses `StringNotEqualsIfExists`. Requests without the SSE header are allowed and get the bucket default. Set `s3_require_sse_header = true` to require the header, but many SDK clients and AWS services (e.g. ALB access logs) do not send it.
+- `s3-require-kms` uses `StringNotEqualsIfExists`. Requests without the SSE header are allowed and get the bucket default. Set `s3_require_sse_header = true` to require the header, but many SDK clients and tools do not send it. AWS service principals writing to S3 (ALB logs, CloudTrail) are not affected either way, SCPs do not apply to them.
 - Region deny is a deny list, so global services only matter if their signing region (us-east-1) is on it. The exemption list is kept anyway so the module is safe if someone adds us-east-1.
 - The plan checks read `resource_changes`, so they see what Terraform will send, not what is already in AWS. Drift from console changes is not caught.
 
