@@ -100,7 +100,7 @@ guardrails:
   reserved_slots: 1
 ```
 
-`scripts/plan-fixture.sh` regenerates `fixtures/plan/example-org.json` without AWS credentials. `bad-*.json` fixtures must fail; `scripts/check-fixtures.sh` enforces that.
+`make` runs fmt, validate, opa tests and the fixture checks. `make fixtures` (or `scripts/plan-fixture.sh`) regenerates `fixtures/plan/example-org.json` without AWS credentials. `bad-*.json` fixtures must fail; `scripts/check-fixtures.sh` enforces that.
 
 ## Trade-offs
 
