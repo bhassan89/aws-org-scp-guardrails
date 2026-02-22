@@ -24,5 +24,6 @@ TF
 
 terraform -chdir="$dir" init -backend=false -input=false >/dev/null
 terraform -chdir="$dir" plan -input=false -refresh=false -var root_id=r-a1b2 -out="$tmp/plan" "$@" >/dev/null
-terraform -chdir="$dir" show -json "$tmp/plan" | jq . >"$out"
+# drop the timestamp so regenerating an unchanged plan gives an empty diff
+terraform -chdir="$dir" show -json "$tmp/plan" | jq "del(.timestamp)" >"$out"
 echo "wrote $out"

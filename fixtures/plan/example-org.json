@@ -1816,6 +1816,14 @@
   },
   "relevant_attributes": [
     {
+      "resource": "module.ous.aws_organizations_organizational_unit.child",
+      "attribute": []
+    },
+    {
+      "resource": "module.ous.aws_organizations_organizational_unit.top",
+      "attribute": []
+    },
+    {
       "resource": "module.scps.aws_organizations_policy.this",
       "attribute": []
     },
@@ -1824,14 +1832,6 @@
       "attribute": [
         "arn"
       ]
-    },
-    {
-      "resource": "module.ous.aws_organizations_organizational_unit.child",
-      "attribute": []
-    },
-    {
-      "resource": "module.ous.aws_organizations_organizational_unit.top",
-      "attribute": []
     }
   ],
   "checks": [
@@ -1908,7 +1908,6 @@
       ]
     }
   ],
-  "timestamp": "2026-02-03T20:38:51Z",
   "applyable": true,
   "complete": true,
   "errored": false
